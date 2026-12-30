@@ -1801,6 +1801,138 @@
         flex-shrink: 0;
       }
     }
+
+    /* Device Settings & Scan Protocol */
+    .setting-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .setting-box {
+      background: var(--surface-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .setting-k {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted-light);
+      letter-spacing: 0.02em;
+    }
+
+    .setting-v {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.38;
+    }
+
+    .protocol-subhead {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 10px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scan-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .scan-col {
+      background: var(--surface-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .scan-col-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--teal-dark);
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 4px;
+      margin-bottom: 1px;
+    }
+
+    .scan-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .scan-num {
+      color: var(--navy);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .scan-note {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 7px 0 0;
+    }
+
+    .lesion-box {
+      margin-top: 10px;
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #78350f;
+    }
+
+    .lesion-box-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #92400e;
+      margin-bottom: 5px;
+    }
+
+    .lesion-steps {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .usb-callout {
+      margin-top: 10px;
+      background: var(--teal-bg);
+      border: 1px solid var(--teal-border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #115e59;
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
@@ -2011,8 +2143,8 @@
             <span class="info-val">医師1名（伊坪医師）・放射線技師3名・PT4名・運営/高校マネ3名</span>
           </li>
           <li class="info-row">
-            <span class="info-label">エコー機器（3台・無償レンタル）</span>
-            <span class="info-val">GEヘルスケア 2台 ＋ 富士フイルム 1台（ゼリー付属／前日〜前々日に病院搬入）</span>
+            <span class="info-label">エコー機器（3台＋予備1台）</span>
+            <span class="info-val">富士フイルム 1台 ＋ GEヘルスケア 2台（デモ無料・ゼリー付属確認）＋ 予備1台（MRI室）／充電確認・充電ケーブル・USB×3持参</span>
           </li>
           <li class="info-row">
             <span class="info-label">参加予定（12/16時点仮）</span>
@@ -2125,6 +2257,7 @@
               <button type="button" class="chip-btn" data-chip="医師相談">医師相談</button>
               <button type="button" class="chip-btn" data-chip="要2次検診">要2次検診</button>
               <button type="button" class="chip-btn" data-chip="所見あり">所見あり</button>
+              <button type="button" class="chip-btn" data-chip="ブランク+動画">ブランク+動画</button>
               <button type="button" class="chip-btn" data-chip="右肘">右肘</button>
               <button type="button" class="chip-btn" data-chip="左肘">左肘</button>
               <button type="button" class="chip-btn" data-chip="再撮">再撮</button>
@@ -2153,6 +2286,49 @@
       </div>
 
       <div class="card">
+        <button type="button" class="accordion-btn" id="counter-scan-toggle" aria-expanded="false" aria-controls="counter-scan-panel">
+          <span class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            保存手順①〜⑧・病変時ルールを確認
+          </span>
+          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="accordion-panel" id="counter-scan-panel">
+          <div class="scan-grid">
+            <div class="scan-col">
+              <div class="scan-col-title">右肘（①〜④）</div>
+              <div class="scan-row tabular"><span class="scan-num">①</span><span>右伸展位 縦走査</span></div>
+              <div class="scan-row tabular"><span class="scan-num">②</span><span>右伸展位 横走査</span></div>
+              <div class="scan-row tabular"><span class="scan-num">③</span><span>右屈曲位 縦走査</span></div>
+              <div class="scan-row tabular"><span class="scan-num">④</span><span>右屈曲位 横走査</span></div>
+            </div>
+            <div class="scan-col">
+              <div class="scan-col-title">左肘（⑤〜⑧）</div>
+              <div class="scan-row tabular"><span class="scan-num">⑤</span><span>左伸展位 縦走査</span></div>
+              <div class="scan-row tabular"><span class="scan-num">⑥</span><span>左伸展位 横走査</span></div>
+              <div class="scan-row tabular"><span class="scan-num">⑦</span><span>左屈曲位 縦走査</span></div>
+              <div class="scan-row tabular"><span class="scan-num">⑧</span><span>左屈曲位 横走査</span></div>
+            </div>
+          </div>
+          <p class="scan-note">※通常はアノテーションで①〜⑧番号を入力（プリセット登録）</p>
+          <div class="lesion-box">
+            <div class="lesion-box-title">病変があった場合</div>
+            <ol class="lesion-steps">
+              <li>⑧の後に<strong>ブランク画像</strong>（何も映っていない画像）を保存</li>
+              <li>病変部の<strong>静止画＋動画（15秒）</strong>を追加保存</li>
+              <li>分かるように<strong>ボディマーク</strong>を付与</li>
+            </ol>
+          </div>
+          <div class="usb-callout">終了後は装置ごとUSBへPC確認可能形式で保存</div>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="reset-row">
           <button type="button" class="btn-outline" id="btn-reset-unit">機器 a を0に戻す</button>
           <button type="button" class="btn-outline is-danger" id="btn-reset-all-counter">全台・メモをリセット</button>
@@ -2164,7 +2340,7 @@
     <section class="tab-panel" id="tab-checklist" aria-label="事前・当日チェックリスト">
       <div class="card">
         <div class="progress-head">
-          <span class="progress-count tabular" id="check-progress-text">完了 0 / 26（0%）</span>
+          <span class="progress-count tabular" id="check-progress-text">完了 0 / 46（0%）</span>
           <span style="font-size:11.5px;font-weight:700;color:var(--muted-light);">端末に自動保存</span>
         </div>
         <div class="progress-track" aria-hidden="true">
@@ -2196,6 +2372,71 @@
         </div>
         <div style="font-size:13px;font-weight:700;color:#991b1b;">
           ※受付で高校マネージャーがタブレット撮影を実施します。保護者・児童がそのまま帰らないよう声かけをお願いします。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            装置設定・検査／保存手順（①〜⑧）
+          </h2>
+        </div>
+
+        <div class="protocol-subhead" style="margin-top:0;">装置設定</div>
+        <div class="setting-grid">
+          <div class="setting-box">
+            <span class="setting-k">立ち上がり深度</span>
+            <span class="setting-v tabular">2.5〜3cm</span>
+          </div>
+          <div class="setting-box">
+            <span class="setting-k">動画保存</span>
+            <span class="setting-v">15秒（押してから前を保存・エコー室同設定）</span>
+          </div>
+          <div class="setting-box">
+            <span class="setting-k">フォーカス</span>
+            <span class="setting-v">1点（SonoSiteはフルフォーカス）</span>
+          </div>
+          <div class="setting-box">
+            <span class="setting-k">アノテーション</span>
+            <span class="setting-v">位置確認・①〜⑧番号をプリセット登録</span>
+          </div>
+        </div>
+
+        <div class="protocol-subhead">標準保存手順（①〜⑧）</div>
+        <div class="scan-grid">
+          <div class="scan-col">
+            <div class="scan-col-title">右肘（①〜④）</div>
+            <div class="scan-row tabular"><span class="scan-num">①</span><span>右伸展位 縦走査</span></div>
+            <div class="scan-row tabular"><span class="scan-num">②</span><span>右伸展位 横走査</span></div>
+            <div class="scan-row tabular"><span class="scan-num">③</span><span>右屈曲位 縦走査</span></div>
+            <div class="scan-row tabular"><span class="scan-num">④</span><span>右屈曲位 横走査</span></div>
+          </div>
+          <div class="scan-col">
+            <div class="scan-col-title">左肘（⑤〜⑧）</div>
+            <div class="scan-row tabular"><span class="scan-num">⑤</span><span>左伸展位 縦走査</span></div>
+            <div class="scan-row tabular"><span class="scan-num">⑥</span><span>左伸展位 横走査</span></div>
+            <div class="scan-row tabular"><span class="scan-num">⑦</span><span>左屈曲位 縦走査</span></div>
+            <div class="scan-row tabular"><span class="scan-num">⑧</span><span>左屈曲位 横走査</span></div>
+          </div>
+        </div>
+        <p class="scan-note">※ボディマークを付けると時間がかかるため、通常はアノテーションで①〜⑧番号を入力（プリセット推奨）</p>
+
+        <div class="lesion-box">
+          <div class="lesion-box-title">【病変があった場合】</div>
+          <ol class="lesion-steps">
+            <li><strong>⑧のあとにブランク画像</strong>（何も映っていない画像）を保存して区切る</li>
+            <li><strong>病変部の画像（静止画＋動画像）</strong>を追加保存</li>
+            <li>分かるように<strong>ボディマークを入れる</strong></li>
+          </ol>
+        </div>
+
+        <div class="usb-callout">
+          <strong>終了後（会場でのデータ保存）：</strong>装置ごとにUSBへ保存（持ち帰って翌日・返却までにPCで確認できる方式で保存）
         </div>
       </div>
 
@@ -2297,6 +2538,35 @@
           </span>
         </button>
       </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            帰院後のデータ収集・引き継ぎフロー
+          </h2>
+        </div>
+        <ol class="sheet-check-grid">
+          <li class="sheet-check-item">
+            <span class="sheet-num">1</span>
+            <span>それぞれの<strong>USBからOA系PCへ</strong>、PCで見えるフォーマットで保存（返却までに確認）</span>
+          </li>
+          <li class="sheet-check-item">
+            <span class="sheet-num">2</span>
+            <span>受付で撮影した<strong>問診票（評価表）写真</strong>を、同じ番号（a1/b1/c1...）の画像フォルダへ格納</span>
+          </li>
+          <li class="sheet-check-item">
+            <span class="sheet-num">3</span>
+            <span><strong>異常例</strong>は別のフォルダを作成し、コピーして保存</span>
+          </li>
+          <li class="sheet-check-item is-highlight">
+            <span class="sheet-num">4</span>
+            <span>完了したら、<strong>伊坪医師へ連絡してデータを渡す</strong></span>
+          </li>
+        </ol>
+      </div>
     </section>
   </main>
 
@@ -2320,7 +2590,7 @@
         <span>連番</span>
       </button>
       <button type="button" class="nav-btn" data-tab="checklist" aria-selected="false">
-        <span class="nav-badge tabular" id="nav-badge-check">0/26</span>
+        <span class="nav-badge tabular" id="nav-badge-check">0/46</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="9 11 12 14 22 4"></polyline>
           <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
@@ -2483,7 +2753,7 @@
           end: '16:30',
           shortLabel: '撤収・片付け',
           title: '撤収・片付け',
-          desc: '15:30〜 終了次第撤収。機器・借用備品・立替領収書の確認',
+          desc: '15:30〜 終了次第撤収。終了後USBへPC閲覧形式で保存・機器/借用備品/領収書確認 → 帰院後OA系PCへデータ収集',
           tags: ['終了後'],
           isGroup: false
         }
@@ -2492,14 +2762,15 @@
       var CHECKLIST_SECTIONS = [
         {
           id: 'sec-pre',
-          title: '1. 機器事前確認（4点）＋事前事務',
-          subtitle: '前日〜前々日の搬入時に業者確認',
+          title: '1. 機器事前確認・装置設定＋事前事務',
+          subtitle: '前日〜前々日の搬入時・出発前に確認',
           type: 'single',
           items: [
-            { id: 'pre_op', label: '操作方法', note: 'プローブ切替・ゲイン・深度等' },
-            { id: 'pre_bm', label: 'ボディマーク', note: '左右表示の確認' },
-            { id: 'pre_ann', label: 'アノテーション', note: '注釈入力の確認' },
-            { id: 'pre_save', label: '画像保存', note: 'ID入力（a1/b1/c1...）と保存手順' },
+            { id: 'pre_op', label: '操作方法・充電確認', note: 'プローブ切替・ゲイン・深度／充電残量＆充電用ケーブル持参確認' },
+            { id: 'pre_setting', label: '装置初期設定（深度・動画・フォーカス）', note: '立ち上がり深度 2.5〜3cm／動画15秒（押してから前を保存・エコー室同設定）／フォーカス1点（SonoSiteはフルフォーカス）' },
+            { id: 'pre_ann', label: 'アノテーション位置・①〜⑧プリセット', note: '位置確認＋時間短縮のため①〜⑧の走査番号をプリセット登録' },
+            { id: 'pre_bm', label: 'ボディマーク確認（病変時用）', note: '通常は省略・病変があった場合のみ分かるように付与' },
+            { id: 'pre_save', label: '画像保存・USB出力形式の確認', note: '患者ID（a1/b1/c1...）登録／終了後USBへPCで確認できる形式で保存' },
             { id: 'pre_paper', label: '兼業届の提出', note: '営利企業等従事許可申請書：9:00〜15:00・休憩1h＝5h目安' }
           ]
         },
@@ -2509,25 +2780,32 @@
           subtitle: '台ごとにチェックできます',
           type: 'booth',
           items: [
-            { id: 'booth_tissue', label: 'ティッシュ', note: '前年残り使用・椅子横にも配置' },
-            { id: 'booth_kitchen', label: 'キッチンタオル', note: '肘の下に敷く＆拭き取り用・購入済み' },
-            { id: 'booth_bag', label: 'ごみ袋', note: '椅子につけて設置・前年残りあり' }
+            { id: 'booth_tissue', label: 'ティッシュ（計4箱）', note: '装置ごと×3＋予備1箱・ゼリー拭き取り用・前年残り使用' },
+            { id: 'booth_kitchen', label: 'キッチンペーパー（3つ＋予備）', note: '肘の下に敷く／ボックスまたは巻いたものは平らにして持参' },
+            { id: 'booth_bag', label: 'ごみ袋（1〜3枚）', note: '椅子につけて設置・少し離れた場所にも配置（前年残りあり）' },
+            { id: 'booth_stand', label: '採血台（肘伸展台・3つ）', note: '病院から借用（RI室・MRI室）' },
+            { id: 'booth_pillow', label: '手枕（3つ）', note: '各ブース用' },
+            { id: 'booth_chair', label: '椅子（検査用・3脚）', note: 'エコー室から持参' },
+            { id: 'booth_usb', label: 'USBメモリ（3つ）', note: '2025年購入済・終了後データ保存用' }
           ],
-          callout: '※第3回会議で決定：ウェットティッシュは前回未使用のため今回不要（買わない）／エコーゼリーはレンタル機器に付属'
+          callout: '※エコーゼリー（3本＋予備）：装置に付属していれば不要（可能ならハードタイプ）／第3回会議決定：ウェットティッシュは前回未使用のため今回不要'
         },
         {
           id: 'sec-shared',
-          title: '3. 共用備品',
-          subtitle: '会場設営・運営確認',
+          title: '3. 共用備品・病院借用品',
+          subtitle: '会場設営・病院借用・運営確認',
           type: 'single',
           items: [
-            { id: 'sh_tape', label: 'ガムテープ', note: '' },
-            { id: 'sh_stand', label: '肘伸展台', note: '採血台・100均の筒等' },
-            { id: 'sh_warmer', label: 'ゼリーウォーマー', note: '' },
+            { id: 'sh_backup', label: '予備エコー装置・充電ケーブル', note: '予備1台（MRI室のもの）・全台分の充電ケーブル確認' },
+            { id: 'sh_jelly', label: 'エコーゼリー（3本＋予備）', note: '装置に付属していれば不要・可能ならハードタイプを' },
+            { id: 'sh_drum', label: '延長コード（4本）・電源ドラム', note: '病院借用（前回3本で短く連結したため予備込み4本）＋運営手配確認' },
+            { id: 'sh_tape', label: 'ガムテープ（養生テープ）', note: '配線・ゴミ袋固定用' },
+            { id: 'sh_warmer', label: 'ゼリーウォーマー', note: '会場電源を使用' },
             { id: 'sh_stove', label: 'ストーブ', note: '職場借用' },
-            { id: 'sh_drum', label: '電源ドラム・延長コード', note: '運営側手配を確認' },
+            { id: 'sh_gloves', label: '手袋（少量）', note: '病院から借用' },
             { id: 'sh_kairo', label: '貼らないカイロ', note: '手温め用・運営側手配を確認' },
-            { id: 'sh_receipt', label: '立替購入品の領収書', note: 'キッチンタオル等・当日提出して精算' }
+            { id: 'sh_memo', label: 'ノート（メモ帳）・手順/分類メモ', note: '紙メモ予備・手順＆分類メモ' },
+            { id: 'sh_receipt', label: '立替購入品の領収書', note: 'キッチンペーパー等・当日提出して精算' }
           ]
         },
         {
@@ -2539,8 +2817,20 @@
             { id: 'ps_shoes', label: '上履き', note: '2F体育館は土足厳禁' },
             { id: 'ps_warm', label: '防寒具', note: '冷暖房なし／貼るカイロは各自貼って来場' },
             { id: 'ps_mask', label: 'マスク', note: '' },
-            { id: 'ps_alc', label: 'アルコール消毒', note: '' },
-            { id: 'ps_pen', label: '自分のボールペン', note: '検査者記入用（子ども用は運営用意）' }
+            { id: 'ps_alc', label: 'アルコール消毒（1つ）', note: '※2026年は持参忘れ注意メモあり' },
+            { id: 'ps_pen', label: '筆記用具（自分のボールペン）', note: '検査者記入用（子ども用は運営用意）' }
+          ]
+        },
+        {
+          id: 'sec-after',
+          title: '5. 帰院後のデータ収集・引き継ぎ',
+          subtitle: '検診終了後・病院へ戻ってから実施',
+          type: 'single',
+          items: [
+            { id: 'af_pc', label: '各USBからOA系PCへ保存', note: 'それぞれのUSBからPCで見えるフォーマットで保存（返却前日までに確認）' },
+            { id: 'af_photo', label: '問診票（評価表）写真を同番号フォルダへ格納', note: '受付撮影の問診写真を該当ID（a1/b1/c1...）の画像フォルダへ入れる' },
+            { id: 'af_abnormal', label: '異常例を別フォルダへコピー保存', note: '所見あり・要2次検診ケースは別フォルダを作成してコピー保存' },
+            { id: 'af_notify', label: '完了後、伊坪医師へ連絡してデータ引き渡し', note: '' }
           ]
         }
       ];
@@ -2922,6 +3212,7 @@
       }
       bindAccordion('layout-toggle', 'layout-panel');
       bindAccordion('sim-toggle', 'sim-panel');
+      bindAccordion('counter-scan-toggle', 'counter-scan-panel');
 
       // Layout segmented toggle
       var layoutBtnBooth = document.getElementById('layout-btn-booth');

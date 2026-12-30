@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baseball-elbow-2027-v1';
+const CACHE_NAME = 'baseball-elbow-2027-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -35,6 +35,24 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        fetch(req)
+          .then((response) => {
+            if (response && response.ok && response.type === 'basic') {
+              cache.put('./index.html', response.clone());
+            }
+            return response;
+          })
+          .catch(() =>
+            cache.match(req).then((cached) => cached || cache.match('./index.html'))
+          )
+      )
+    );
+    return;
+  }
+
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
       cache.match(req).then((cached) => {
@@ -45,13 +63,7 @@ self.addEventListener('fetch', (event) => {
             }
             return response;
           })
-          .catch(() => {
-            if (cached) return cached;
-            if (req.mode === 'navigate') {
-              return cache.match('./index.html');
-            }
-            return Response.error();
-          });
+          .catch(() => cached || Response.error());
 
         return cached || networkFetch;
       })
