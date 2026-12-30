@@ -1,0 +1,3426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="野球肘検診">
+  <meta name="theme-color" content="#0f2942">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f2942'/%3E%3Ccircle cx='31' cy='31' r='17' fill='%23ffffff'/%3E%3Cpath d='M21 19c5 8 5 16 0 24M41 19c-5 8-5 16 0 24' stroke='%23ef4444' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='46' r='10' fill='%230d9488'/%3E%3Cpath d='M46 41v10M41 46h10' stroke='%23ffffff' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="description" content="2027年1月17日 第4回下伊那野球肘検診用のスマホ・iPad最適化オフラインサポートPWA。タイムテーブル・配置図・a/b/c連番カウンター・チェックリスト・案内を収録。">
+  <title>第4回 下伊那野球肘検診 サポート画面（2027/1/17）</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-sub: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --navy: #0f2942;
+      --navy-light: #1e3a5f;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-bg: #f0fdfa;
+      --teal-border: #14b8a6;
+      --coral: #dc2626;
+      --coral-dark: #b91c1c;
+      --coral-bg: #fef2f2;
+      --coral-border: #fca5a5;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --blue-border: #93c5fd;
+      --text: #0f172a;
+      --muted: #475569;
+      --muted-light: #64748b;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 8px rgba(15, 41, 66, 0.06);
+      --header-h: 64px;
+      --nav-h: 64px;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select, a {
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Top Header */
+    .app-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--navy);
+      color: #ffffff;
+      padding-top: env(safe-area-inset-top, 0px);
+      box-shadow: 0 2px 10px rgba(15, 41, 66, 0.22);
+    }
+
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      height: var(--header-h);
+      padding: 0 12px 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-status {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+
+    .clock-display {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #f8fafc;
+      line-height: 1.1;
+    }
+
+    .status-pill {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.3;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .status-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .status-pill.is-live {
+      background: var(--teal);
+      border-color: #5eead4;
+      color: #ffffff;
+    }
+
+    .status-pill.is-live .dot {
+      background: #ffffff;
+    }
+
+    .status-pill.is-sim {
+      background: #d97706;
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    .status-pill.is-sim .dot {
+      background: #fef3c7;
+    }
+
+    /* Main Content Container */
+    .app-main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 12px);
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 28px);
+      padding-left: max(12px, env(safe-area-inset-left, 0px));
+      padding-right: max(12px, env(safe-area-inset-right, 0px));
+    }
+
+    .storage-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .storage-banner.is-visible {
+      display: flex;
+    }
+
+    .storage-banner button {
+      border: none;
+      background: transparent;
+      color: var(--amber);
+      font-weight: 800;
+      font-size: 16px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-panel.is-active {
+      display: flex;
+    }
+
+    /* Card Base */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      line-height: 1.3;
+    }
+
+    .card-title svg {
+      flex-shrink: 0;
+    }
+
+    .alert-strip {
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber-border);
+      color: #78350f;
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .alert-strip svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--amber);
+    }
+
+    .sim-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sim-banner.is-visible {
+      display: flex;
+    }
+
+    .btn-mini {
+      appearance: none;
+      border: 1px solid currentColor;
+      background: #ffffff;
+      color: inherit;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 36px;
+      white-space: nowrap;
+    }
+
+    /* Timetable */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slot-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-left: 5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .slot-card.is-group {
+      border-left-color: var(--navy-light);
+    }
+
+    .slot-card.is-current {
+      background: var(--teal-bg);
+      border-color: var(--teal-border);
+      border-left-color: var(--teal);
+      box-shadow: 0 3px 12px rgba(13, 148, 136, 0.16);
+    }
+
+    .slot-card.is-past {
+      opacity: 0.56;
+      background: var(--surface-sub);
+    }
+
+    .slot-card.is-next {
+      border-color: var(--blue-border);
+      border-left-color: var(--blue);
+    }
+
+    .slot-time {
+      flex-shrink: 0;
+      width: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .slot-start {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+
+    .slot-end {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-light);
+      line-height: 1.15;
+    }
+
+    .slot-card.is-current .slot-start {
+      color: var(--teal-dark);
+    }
+
+    .slot-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .slot-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .slot-card.is-current .slot-title {
+      color: #064e3b;
+    }
+
+    .slot-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-now {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .badge-next {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+    }
+
+    .badge-past {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .slot-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .slot-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .slot-card.is-current .meta-tag {
+      background: #ccfbf1;
+      color: #115e59;
+    }
+
+    /* Collapsible / Accordion */
+    .accordion-btn {
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 2px 0;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      min-height: 44px;
+      color: var(--navy);
+    }
+
+    .accordion-btn .chev {
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+      color: var(--muted);
+    }
+
+    .accordion-btn[aria-expanded="true"] .chev {
+      transform: rotate(180deg);
+    }
+
+    .accordion-panel {
+      display: none;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+      margin-top: 6px;
+    }
+
+    .accordion-panel.is-open {
+      display: block;
+    }
+
+    /* Time Simulation Controls */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .sim-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-sub);
+      color: var(--navy);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .sim-btn.is-active {
+      background: var(--amber-bg);
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+
+    .sim-custom-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sim-time-input {
+      height: 44px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      background: #ffffff;
+    }
+
+    .btn-outline {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--navy);
+      border-radius: 10px;
+      padding: 0 12px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-outline:active {
+      background: var(--surface-sub);
+    }
+
+    .btn-outline.is-primary {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      background: var(--teal-bg);
+    }
+
+    .btn-outline.is-danger {
+      border-color: var(--coral-border);
+      color: var(--coral-dark);
+      background: var(--coral-bg);
+    }
+
+    /* Info Grid & Layout SVG */
+    .info-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .info-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .info-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .info-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted-light);
+      letter-spacing: 0.03em;
+    }
+
+    .info-val {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn.is-active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(15, 41, 66, 0.12);
+    }
+
+    .svg-frame {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      overflow-x: auto;
+    }
+
+    .svg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .svg-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+    }
+
+    .swatch.is-circle {
+      border-radius: 50%;
+    }
+
+    /* Counter Tab */
+    .unit-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .unit-tab {
+      appearance: none;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 10px 6px;
+      min-height: 66px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: var(--shadow);
+    }
+
+    .unit-tab .u-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .unit-tab .u-code {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .unit-tab.is-active {
+      background: var(--navy);
+      border-color: var(--navy);
+      box-shadow: 0 4px 12px rgba(15, 41, 66, 0.24);
+    }
+
+    .unit-tab.is-active .u-label {
+      color: #cbd5e1;
+    }
+
+    .unit-tab.is-active .u-code {
+      color: #ffffff;
+    }
+
+    .total-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .total-strip strong {
+      font-size: 17px;
+      color: var(--navy);
+      margin-left: 4px;
+    }
+
+    .counter-hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .counter-unit-caption {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .counter-big-id {
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 1.02;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .counter-sub-status {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal-dark);
+      min-height: 19px;
+    }
+
+    .sheet-guide {
+      width: 100%;
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .sheet-guide-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted-light);
+      letter-spacing: 0.03em;
+    }
+
+    .sheet-us-line {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .us-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 19px;
+      font-weight: 900;
+      color: #64748b;
+    }
+
+    .us-letter.is-circled {
+      border: 3px solid var(--coral);
+      color: var(--coral-dark);
+      background: var(--coral-bg);
+    }
+
+    .us-num-blank {
+      display: inline-block;
+      min-width: 58px;
+      border-bottom: 2.5px solid var(--navy);
+      color: var(--coral-dark);
+      font-size: 22px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.1;
+      padding: 0 4px;
+    }
+
+    .sheet-reminder {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--coral-dark);
+    }
+
+    .counter-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 104px;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn-increment {
+      appearance: none;
+      border: none;
+      background: var(--teal);
+      color: #ffffff;
+      border-radius: 16px;
+      min-height: 76px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28);
+      transition: transform 0.08s, background-color 0.1s;
+    }
+
+    .btn-increment:active {
+      background: var(--teal-dark);
+      transform: scale(0.98);
+    }
+
+    .btn-increment .inc-main {
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .btn-increment .inc-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ccfbf1;
+    }
+
+    .btn-decrement {
+      appearance: none;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--navy);
+      border-radius: 16px;
+      min-height: 76px;
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-weight: 800;
+    }
+
+    .btn-decrement:active:not(:disabled) {
+      background: #f1f5f9;
+      transform: scale(0.98);
+    }
+
+    .btn-decrement:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-decrement .dec-main {
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .btn-decrement .dec-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-text-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      min-height: 36px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Quick Memo */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-sub);
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 6px 12px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn:active {
+      background: var(--teal-bg);
+      border-color: var(--teal-border);
+      color: var(--teal-dark);
+    }
+
+    .memo-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .memo-input {
+      flex: 1;
+      min-width: 0;
+      height: 48px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 15px;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .memo-input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2);
+    }
+
+    .btn-save {
+      appearance: none;
+      border: none;
+      background: var(--navy);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 0 16px;
+      min-height: 48px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-save:active {
+      background: var(--navy-light);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .filter-pill {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 13px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-pill.is-active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .memo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .memo-item {
+      background: var(--surface-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .memo-id-badge {
+      flex-shrink: 0;
+      min-width: 48px;
+      text-align: center;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 8px;
+      padding: 4px 7px;
+      line-height: 1.2;
+    }
+
+    .memo-id-badge.unit-b {
+      background: var(--teal-dark);
+    }
+
+    .memo-id-badge.unit-c {
+      background: #334155;
+    }
+
+    .memo-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .memo-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .memo-time {
+      font-size: 11px;
+      color: var(--muted-light);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .memo-del {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      border-radius: 8px;
+      width: 38px;
+      height: 38px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .memo-del:active {
+      background: var(--coral-bg);
+      color: var(--coral);
+      border-color: var(--coral-border);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted-light);
+      font-size: 13px;
+      padding: 16px 8px;
+    }
+
+    .reset-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Checklist Tab */
+    .progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .progress-count {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--teal);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .progress-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .check-section-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-light);
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-row {
+      width: 100%;
+      appearance: none;
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-height: 54px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .check-row.is-done {
+      background: var(--teal-bg);
+      border-color: var(--teal-border);
+    }
+
+    .check-row.is-hidden {
+      display: none;
+    }
+
+    .check-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+    }
+
+    .check-row.is-done .check-box {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .check-text-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .check-row.is-done .check-label {
+      color: #115e59;
+      text-decoration: line-through;
+    }
+
+    .check-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    /* Per-Booth 3-unit Row */
+    .booth-row {
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .booth-row.is-all-done {
+      background: var(--teal-bg);
+      border-color: var(--teal-border);
+    }
+
+    .booth-row.is-hidden {
+      display: none;
+    }
+
+    .booth-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .booth-pill {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-sub);
+      color: var(--navy);
+      border-radius: 10px;
+      min-height: 46px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .booth-pill.is-done {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .booth-pill.is-hidden {
+      opacity: 0.4;
+    }
+
+    .info-callout {
+      margin-top: 10px;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      color: #1e3a8a;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    /* Guide Tab */
+    .card-alert-hero {
+      background: var(--coral-bg);
+      border: 2px solid var(--coral);
+    }
+
+    .card-alert-hero .card-title {
+      color: var(--coral-dark);
+      font-size: 16px;
+    }
+
+    .alert-quote {
+      background: #ffffff;
+      border-left: 4px solid var(--coral);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #7f1d1d;
+      line-height: 1.55;
+      margin-bottom: 8px;
+    }
+
+    .tel-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: var(--navy);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      min-height: 58px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin: 10px 0;
+      box-shadow: 0 3px 10px rgba(15, 41, 66, 0.2);
+    }
+
+    .tel-btn:active {
+      background: var(--navy-light);
+    }
+
+    .guide-bullets {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .faq-box {
+      margin-top: 12px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .faq-box-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .sheet-check-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .sheet-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      padding: 7px 9px;
+      background: var(--surface-sub);
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .sheet-check-item.is-highlight {
+      background: var(--coral-bg);
+      border-color: var(--coral-border);
+      color: #7f1d1d;
+      font-weight: 700;
+    }
+
+    .sheet-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .sheet-check-item.is-highlight .sheet-num {
+      background: var(--coral);
+    }
+
+    .ocd-preview-btn {
+      appearance: none;
+      width: 100%;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ocd-preview-btn img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .ocd-zoom-cta {
+      width: 100%;
+      background: var(--navy);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Bottom Fixed Tab Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 -2px 12px rgba(15, 41, 66, 0.08);
+    }
+
+    .bottom-nav-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      height: var(--nav-h);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px 4px;
+      position: relative;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-btn svg {
+      width: 23px;
+      height: 23px;
+    }
+
+    .nav-btn.is-active {
+      color: var(--navy);
+    }
+
+    .nav-btn.is-active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 20%;
+      right: 20%;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--teal);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 5px;
+      left: calc(50% + 7px);
+      background: var(--teal);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      min-width: 18px;
+      line-height: 1.3;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .nav-badge.is-navy {
+      background: var(--navy);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .modal-msg {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .modal-num-input {
+      width: 100%;
+      height: 52px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 26px;
+      font-weight: 900;
+      text-align: center;
+      color: var(--navy);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-modal-cancel {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      border-radius: 10px;
+      min-height: 48px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-modal-confirm {
+      appearance: none;
+      border: none;
+      background: var(--coral);
+      color: #ffffff;
+      border-radius: 10px;
+      min-height: 48px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-modal-confirm.is-navy {
+      background: var(--navy);
+    }
+
+    /* OCD Fullscreen Lightbox */
+    .ocd-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(15, 23, 42, 0.94);
+      display: none;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .ocd-modal.is-open {
+      display: flex;
+    }
+
+    .ocd-modal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #0f2942;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .ocd-modal-title {
+      font-size: 14px;
+      font-weight: 800;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ocd-modal-btns {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ocd-bar-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-radius: 8px;
+      min-height: 42px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ocd-bar-btn.is-close {
+      background: #ffffff;
+      color: var(--navy);
+      border-color: #ffffff;
+    }
+
+    .ocd-modal-scroll {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      display: block;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .ocd-modal-img {
+      width: 100%;
+      max-width: 960px;
+      height: auto;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 6px;
+      display: block;
+      transition: width 0.18s ease;
+    }
+
+    .ocd-modal-img.is-zoomed {
+      width: 160%;
+      max-width: none;
+      margin: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 14px);
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 90;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive iPad layout */
+    @media (min-width: 768px) {
+      .app-main {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .counter-desktop-grid {
+        display: grid;
+        grid-template-columns: 1.08fr 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+
+      .guide-desktop-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+
+      .checklist-desktop-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+
+      .sim-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+      }
+
+      .booth-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .booth-pills {
+        width: 240px;
+        flex-shrink: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-title">第4回 野球肘検診 サポート</div>
+        <div class="brand-sub">2027/1/17（日）飯田市勤労者福祉センター</div>
+      </div>
+      <div class="header-status">
+        <div class="clock-display tabular" id="live-clock">--:--:--</div>
+        <button type="button" class="status-pill" id="header-status-pill" aria-label="現在時刻の班へ移動">
+          <span class="dot"></span>
+          <span id="header-status-text">確認中</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="storage-banner" id="storage-banner" role="alert">
+      <span>この閲覧環境では端末保存（localStorage）が使えないため、閉じると入力内容が消える場合があります。</span>
+      <button type="button" id="storage-banner-close" aria-label="通知を閉じる">×</button>
+    </div>
+
+    <!-- TAB 1: タイムテーブル -->
+    <section class="tab-panel is-active" id="tab-timetable" aria-label="タイムテーブル">
+      <div class="alert-strip">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <div>2F体育館：<strong>冷暖房なし（防寒対策必須）</strong>・<strong>土足厳禁（上履き）</strong>・電源あり</div>
+      </div>
+
+      <div class="sim-banner" id="sim-banner">
+        <span id="sim-banner-text">テスト時刻を表示中</span>
+        <button type="button" class="btn-mini" id="sim-banner-reset">現在時刻に戻す</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            当日タイムテーブル
+          </h2>
+          <span style="font-size:11.5px;font-weight:700;color:var(--muted-light);">現在時刻を自動強調</span>
+        </div>
+        <div class="timeline-list" id="timeline-list"></div>
+      </div>
+
+      <div class="card">
+        <button type="button" class="accordion-btn" id="layout-toggle" aria-expanded="false" aria-controls="layout-panel">
+          <span class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <line x1="3" y1="9" x2="21" y2="9"></line>
+              <line x1="9" y1="21" x2="9" y2="9"></line>
+            </svg>
+            会場・エコーブース配置図（配置.pdf）
+          </span>
+          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="accordion-panel" id="layout-panel">
+          <div class="seg-tabs" role="tablist">
+            <button type="button" class="seg-btn is-active" id="layout-btn-booth" role="tab" aria-selected="true">ブース詳細（a/b/c）</button>
+            <button type="button" class="seg-btn" id="layout-btn-gym" role="tab" aria-selected="false">2F体育館 全体</button>
+          </div>
+
+          <div id="layout-view-booth">
+            <div class="svg-frame">
+              <svg viewBox="0 0 680 370" role="img" aria-label="エコーブース配置図（US a, b, c）">
+                <rect x="6" y="6" width="668" height="358" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+                <!-- Waiting Chairs Area -->
+                <rect x="148" y="24" width="384" height="88" rx="6" fill="#60a5fa" fill-opacity="0.3" stroke="#2563eb" stroke-width="1.5"/>
+                <text x="340" y="64" text-anchor="middle" font-size="18" font-weight="800" fill="#1e3a8a">椅子並べて置く</text>
+                <text x="340" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">（待機スペース）</text>
+
+                <!-- Trash bags left & right -->
+                <rect x="28" y="132" width="44" height="44" rx="5" fill="#93c5fd" stroke="#2563eb" stroke-width="1.5"/>
+                <text x="50" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">ゴミ袋</text>
+                <text x="20" y="196" font-size="12" font-weight="700" fill="#475569">椅子につける・ティッシュも配置</text>
+
+                <rect x="608" y="132" width="44" height="44" rx="5" fill="#93c5fd" stroke="#2563eb" stroke-width="1.5"/>
+                <text x="630" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">ゴミ袋</text>
+
+                <!-- Horizontal desk row (4 desks) + 3 blood draw tables (採血台) -->
+                <!-- Desk 1 (left) + US c -->
+                <rect x="34" y="252" width="124" height="42" rx="3" fill="#60a5fa" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="1.5"/>
+                <rect x="118" y="259" width="28" height="28" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                <text x="132" y="242" text-anchor="middle" font-size="14" font-weight="900" fill="#991b1b">US c</text>
+
+                <!-- Table c (採血台) -->
+                <rect x="166" y="254" width="32" height="38" rx="4" fill="#fcd34d" stroke="#b45309" stroke-width="1.5"/>
+                <text x="182" y="278" text-anchor="middle" font-size="13" font-weight="900" fill="#78350f">台</text>
+                <circle cx="182" cy="228" r="14" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+                <circle cx="182" cy="316" r="14" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.5"/>
+
+                <!-- Desk 2 + US b -->
+                <rect x="206" y="252" width="124" height="42" rx="3" fill="#60a5fa" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="1.5"/>
+                <rect x="216" y="263" width="44" height="20" rx="2" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+                <rect x="290" y="259" width="28" height="28" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                <text x="304" y="242" text-anchor="middle" font-size="14" font-weight="900" fill="#991b1b">US b</text>
+
+                <!-- Table b (採血台) -->
+                <rect x="338" y="254" width="32" height="38" rx="4" fill="#fcd34d" stroke="#b45309" stroke-width="1.5"/>
+                <text x="354" y="278" text-anchor="middle" font-size="13" font-weight="900" fill="#78350f">台</text>
+                <circle cx="354" cy="228" r="14" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+                <circle cx="354" cy="316" r="14" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.5"/>
+                <text x="354" y="352" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">コンセント</text>
+
+                <!-- Desk 3 + US a -->
+                <rect x="378" y="252" width="124" height="42" rx="3" fill="#60a5fa" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="1.5"/>
+                <rect x="388" y="263" width="44" height="20" rx="2" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+                <rect x="462" y="259" width="28" height="28" rx="4" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                <text x="476" y="242" text-anchor="middle" font-size="14" font-weight="900" fill="#991b1b">US a</text>
+
+                <!-- Table a (採血台) -->
+                <rect x="510" y="254" width="32" height="38" rx="4" fill="#fcd34d" stroke="#b45309" stroke-width="1.5"/>
+                <text x="526" y="278" text-anchor="middle" font-size="13" font-weight="900" fill="#78350f">台</text>
+                <circle cx="526" cy="228" r="14" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+                <text x="526" y="206" text-anchor="middle" font-size="12" font-weight="800" fill="#166534">受診者</text>
+                <circle cx="526" cy="316" r="14" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.5"/>
+                <text x="548" y="321" text-anchor="start" font-size="12" font-weight="800" fill="#5b21b6">技師</text>
+                <text x="526" y="352" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">台＝採血台</text>
+
+                <!-- Desk 4 (right) -->
+                <rect x="550" y="252" width="96" height="42" rx="3" fill="#60a5fa" fill-opacity="0.45" stroke="#1d4ed8" stroke-width="1.5"/>
+                <rect x="560" y="263" width="36" height="20" rx="2" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+                <text x="598" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">ゼリー・記入</text>
+                <text x="616" y="318" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">机</text>
+              </svg>
+            </div>
+            <div class="svg-legend">
+              <span class="legend-item"><span class="swatch" style="background:#ef4444;"></span>US機器（a/b/c）</span>
+              <span class="legend-item"><span class="swatch" style="background:#fcd34d;"></span>採血台（肘伸展台）</span>
+              <span class="legend-item"><span class="swatch is-circle" style="background:#22c55e;"></span>受診者</span>
+              <span class="legend-item"><span class="swatch is-circle" style="background:#7c3aed;"></span>技師</span>
+              <span class="legend-item"><span class="swatch" style="background:#ffffff;"></span>ゼリー置き・記入スペース</span>
+            </div>
+          </div>
+
+          <div id="layout-view-gym" style="display:none;">
+            <div class="svg-frame">
+              <svg viewBox="0 0 680 340" role="img" aria-label="2F体育館 全体配置図">
+                <rect x="6" y="6" width="668" height="328" rx="8" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+                <rect x="176" y="6" width="76" height="26" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+                <text x="214" y="24" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">入口</text>
+
+                <!-- Rehab Space -->
+                <rect x="34" y="42" width="268" height="270" rx="8" fill="#60a5fa" fill-opacity="0.3" stroke="#2563eb" stroke-width="1.8"/>
+                <text x="168" y="168" text-anchor="middle" font-size="20" font-weight="800" fill="#1e3a8a">リハビリスペース</text>
+                <text x="168" y="196" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">（体操指導・肘検診／手前2/3）</text>
+
+                <!-- Right upper chairs -->
+                <rect x="448" y="42" width="166" height="122" rx="8" fill="#60a5fa" fill-opacity="0.3" stroke="#2563eb" stroke-width="1.8"/>
+                <text x="531" y="100" text-anchor="middle" font-size="16" font-weight="800" fill="#1e3a8a">椅子並べて置く</text>
+                <text x="531" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">（待機列）</text>
+
+                <!-- Trash bags -->
+                <rect x="392" y="196" width="38" height="38" rx="5" fill="#93c5fd" stroke="#2563eb" stroke-width="1.5"/>
+                <text x="411" y="189" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">ゴミ袋</text>
+
+                <rect x="614" y="196" width="38" height="38" rx="5" fill="#93c5fd" stroke="#2563eb" stroke-width="1.5"/>
+                <text x="633" y="189" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">ゴミ袋</text>
+
+                <!-- 4 Desks along wall (US area 1/3) -->
+                <text x="522" y="256" text-anchor="middle" font-size="13" font-weight="800" fill="#0f766e">超音波検査エリア（奥1/3：c・b・a）</text>
+                <rect x="392" y="268" width="56" height="22" rx="3" fill="#0d9488" fill-opacity="0.75" stroke="#0f766e" stroke-width="1.2"/>
+                <rect x="460" y="268" width="56" height="22" rx="3" fill="#0d9488" fill-opacity="0.75" stroke="#0f766e" stroke-width="1.2"/>
+                <rect x="528" y="268" width="56" height="22" rx="3" fill="#0d9488" fill-opacity="0.75" stroke="#0f766e" stroke-width="1.2"/>
+                <rect x="596" y="268" width="56" height="22" rx="3" fill="#0d9488" fill-opacity="0.75" stroke="#0f766e" stroke-width="1.2"/>
+
+                <text x="522" y="314" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">コンセント</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            会場・体制メモ
+          </h2>
+        </div>
+        <ul class="info-list">
+          <li class="info-row">
+            <span class="info-label">正式名称・対象</span>
+            <span class="info-val">令和8年度 第4回 下伊那野球肘検診（長野県野球協会 医科学委員会研究指定事業）／小学4〜6年生（希望があれば低学年も可）</span>
+          </li>
+          <li class="info-row">
+            <span class="info-label">会場・部屋割</span>
+            <span class="info-val">飯田市勤労者福祉センター（飯田市東栄町3108番地1）<br>・2F 体育館：奥1/3 超音波検査 ／ 手前2/3 体操指導・肘検診<br>・2F 第1・第2視聴覚室：子ども・保護者待機（各45名）<br>・2F 第1研修室：講師・スタッフルーム（30名）</span>
+          </li>
+          <li class="info-row">
+            <span class="info-label">当日スタッフ</span>
+            <span class="info-val">医師1名（伊坪医師）・放射線技師3名・PT4名・運営/高校マネ3名</span>
+          </li>
+          <li class="info-row">
+            <span class="info-label">エコー機器（3台・無償レンタル）</span>
+            <span class="info-val">GEヘルスケア 2台 ＋ 富士フイルム 1台（ゼリー付属／前日〜前々日に病院搬入）</span>
+          </li>
+          <li class="info-row">
+            <span class="info-label">参加予定（12/16時点仮）</span>
+            <span class="info-val">15チーム 計114名（午前55名：①班26・②班29 ／ 午後59名：③班30・④班29）</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <button type="button" class="accordion-btn" id="sim-toggle" aria-expanded="false" aria-controls="sim-panel">
+          <span class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            時刻テスト（事前確認用）
+          </span>
+          <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="accordion-panel" id="sim-panel">
+          <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);">当日以外の日にタイムテーブルのハイライト表示を確認できます。</p>
+          <div class="sim-grid" id="sim-preset-grid">
+            <button type="button" class="sim-btn tabular" data-sim="08:45">08:45<br>集合</button>
+            <button type="button" class="sim-btn tabular" data-sim="09:30">09:30<br>設営</button>
+            <button type="button" class="sim-btn tabular" data-sim="10:30">10:30<br>①班</button>
+            <button type="button" class="sim-btn tabular" data-sim="11:40">11:40<br>②班</button>
+            <button type="button" class="sim-btn tabular" data-sim="12:45">12:45<br>昼休</button>
+            <button type="button" class="sim-btn tabular" data-sim="13:45">13:45<br>③班</button>
+            <button type="button" class="sim-btn tabular" data-sim="15:00">15:00<br>④班</button>
+            <button type="button" class="sim-btn tabular" data-sim="15:45">15:45<br>撤収</button>
+          </div>
+          <div class="sim-custom-row">
+            <input type="time" class="sim-time-input tabular" id="sim-custom-input" aria-label="任意時刻テスト">
+            <button type="button" class="btn-outline is-primary" id="sim-custom-apply">この時刻で確認</button>
+            <button type="button" class="btn-outline" id="sim-reset-btn">現在時刻に戻す</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 連番カウンター＆メモ -->
+    <section class="tab-panel" id="tab-counter" aria-label="データ紐づけ・連番カウンター">
+      <div class="unit-bar" role="tablist" aria-label="機器切替">
+        <button type="button" class="unit-tab is-active" data-unit="a" role="tab" aria-selected="true">
+          <span class="u-label">機器 a</span>
+          <span class="u-code tabular" id="unit-tab-a-val">a0</span>
+        </button>
+        <button type="button" class="unit-tab" data-unit="b" role="tab" aria-selected="false">
+          <span class="u-label">機器 b</span>
+          <span class="u-code tabular" id="unit-tab-b-val">b0</span>
+        </button>
+        <button type="button" class="unit-tab" data-unit="c" role="tab" aria-selected="false">
+          <span class="u-label">機器 c</span>
+          <span class="u-code tabular" id="unit-tab-c-val">c0</span>
+        </button>
+      </div>
+
+      <div class="total-strip">
+        <span>全3台（a+b+c）合計カウント</span>
+        <span><strong class="tabular" id="counter-total-val">0</strong> 名</span>
+      </div>
+
+      <div class="counter-desktop-grid">
+        <div class="card counter-hero">
+          <div class="counter-unit-caption" id="counter-unit-caption">現在のID（機器 a 担当）</div>
+          <div class="counter-big-id tabular" id="counter-big-id">a0</div>
+          <div class="counter-sub-status" id="counter-sub-status">開始前（次の人から a1）</div>
+
+          <div class="sheet-guide" aria-label="評価表記入イメージ">
+            <span class="sheet-guide-title">評価表（A3表1枚）記入イメージ</span>
+            <div class="sheet-us-line">
+              <span>US :</span>
+              <span class="us-letter is-circled" id="us-letter-a">a</span>
+              <span class="us-letter" id="us-letter-b">b</span>
+              <span class="us-letter" id="us-letter-c">c</span>
+              <span>—</span>
+              <span class="us-num-blank tabular" id="us-num-preview">__</span>
+            </div>
+            <span class="sheet-reminder">※2次検診（否／要）はエコー欄の最上部！</span>
+          </div>
+
+          <div class="counter-actions">
+            <button type="button" class="btn-increment" id="btn-inc">
+              <span class="inc-main tabular" id="btn-inc-label">＋ a1 に進める</span>
+              <span class="inc-sub">次の受診者へカウント</span>
+            </button>
+            <button type="button" class="btn-decrement" id="btn-dec" disabled>
+              <span class="dec-main tabular">−1</span>
+              <span class="dec-sub">戻す</span>
+            </button>
+          </div>
+
+          <button type="button" class="btn-text-link" id="btn-edit-count">番号を直接修正する</button>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div class="card-header" style="margin-bottom:8px;">
+              <h2 class="card-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                <span id="memo-target-label">a0 への簡易メモ</span>
+              </h2>
+            </div>
+            <div class="chip-wrap" id="memo-chip-wrap">
+              <button type="button" class="chip-btn" data-chip="医師相談">医師相談</button>
+              <button type="button" class="chip-btn" data-chip="要2次検診">要2次検診</button>
+              <button type="button" class="chip-btn" data-chip="所見あり">所見あり</button>
+              <button type="button" class="chip-btn" data-chip="右肘">右肘</button>
+              <button type="button" class="chip-btn" data-chip="左肘">左肘</button>
+              <button type="button" class="chip-btn" data-chip="再撮">再撮</button>
+              <button type="button" class="chip-btn" data-chip="記入確認">記入確認</button>
+            </div>
+            <div class="memo-input-row">
+              <input type="text" class="memo-input" id="memo-input" placeholder="現在の連番のメモを入力…" enterkeyhint="done">
+              <button type="button" class="btn-save" id="btn-memo-save">追加</button>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border-soft);padding-top:10px;">
+            <div class="card-header" style="margin-bottom:8px;">
+              <h3 class="card-title" style="font-size:14px;">メモ履歴</h3>
+              <span style="font-size:12px;font-weight:700;color:var(--muted-light);" id="memo-count-label">0件</span>
+            </div>
+            <div class="filter-pills" id="memo-filter-pills">
+              <button type="button" class="filter-pill is-active" data-filter="all">すべて</button>
+              <button type="button" class="filter-pill" data-filter="a">a</button>
+              <button type="button" class="filter-pill" data-filter="b">b</button>
+              <button type="button" class="filter-pill" data-filter="c">c</button>
+            </div>
+            <ul class="memo-list" id="memo-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="reset-row">
+          <button type="button" class="btn-outline" id="btn-reset-unit">機器 a を0に戻す</button>
+          <button type="button" class="btn-outline is-danger" id="btn-reset-all-counter">全台・メモをリセット</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: チェックリスト -->
+    <section class="tab-panel" id="tab-checklist" aria-label="事前・当日チェックリスト">
+      <div class="card">
+        <div class="progress-head">
+          <span class="progress-count tabular" id="check-progress-text">完了 0 / 26（0%）</span>
+          <span style="font-size:11.5px;font-weight:700;color:var(--muted-light);">端末に自動保存</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="check-progress-fill"></div>
+        </div>
+        <div class="progress-controls">
+          <button type="button" class="btn-outline" id="btn-filter-unchecked" aria-pressed="false">未完了のみ表示</button>
+          <button type="button" class="btn-outline is-danger" id="btn-reset-checklist">チェックをリセット</button>
+        </div>
+      </div>
+
+      <div class="checklist-desktop-grid" id="checklist-container"></div>
+    </section>
+
+    <!-- TAB 4: 終了時・2次検診案内＆OCD分類 -->
+    <section class="tab-panel" id="tab-guide" aria-label="終了時・2次検診案内">
+      <div class="card card-alert-hero">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            【最優先】終了時・受付リマインダー
+          </h2>
+        </div>
+        <div class="alert-quote">
+          「すべての検査終了後は必ず受付で記録用紙（評価表）をタブレット撮影してもらってから帰宅する。記録用紙は撮影後は持ち帰る」よう伝えてください。
+        </div>
+        <div style="font-size:13px;font-weight:700;color:#991b1b;">
+          ※受付で高校マネージャーがタブレット撮影を実施します。保護者・児童がそのまま帰らないよう声かけをお願いします。
+        </div>
+      </div>
+
+      <div class="guide-desktop-grid">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+              2次検診 案内カード（保護者説明用）
+            </h2>
+          </div>
+          <div style="font-size:14px;font-weight:800;color:var(--navy);">飯田市立病院 整形外科</div>
+          <a class="tel-btn tabular" href="tel:0265211255">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+            0265-21-1255（9:00〜17:00）
+          </a>
+          <ul class="guide-bullets">
+            <li>整形外科外来に繋いでいただき、<strong>伊坪医師</strong>の予約を取ってください。</li>
+            <li>その際、<strong>「野球肘2次検診」</strong>であることをお伝えください。</li>
+            <li><strong>受診の際はこの評価表を必ず持参してください。</strong></li>
+          </ul>
+          <div class="faq-box">
+            <div class="faq-box-title">対応ルール・よくある質問</div>
+            <ul class="guide-bullets" style="font-size:13px;">
+              <li>「自宅近くの医療施設でよいか？」→ <strong>基本は飯田市立病院へ案内</strong></li>
+              <li>保護者への細かい説明は控え、希望があれば病院受診を勧める</li>
+              <li>判断に迷ったら体育館内の医師（伊坪医師）へすぐ相談</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              評価表（A3表1枚）記入忘れチェック
+            </h2>
+          </div>
+          <ol class="sheet-check-grid">
+            <li class="sheet-check-item is-highlight">
+              <span class="sheet-num">!</span>
+              <span><strong>2次検診（否／要）</strong>※エコー欄の<strong>最上部</strong>に移動済み！記入忘れ注意</span>
+            </li>
+            <li class="sheet-check-item">
+              <span class="sheet-num">1</span>
+              <span>検査・記載者氏名</span>
+            </li>
+            <li class="sheet-check-item">
+              <span class="sheet-num">2</span>
+              <span><strong>US：a. b. c. — 連番</strong>（担当記号に○＋番号）</span>
+            </li>
+            <li class="sheet-check-item">
+              <span class="sheet-num">3</span>
+              <span>投球側（右／左）</span>
+            </li>
+            <li class="sheet-check-item">
+              <span class="sheet-num">4</span>
+              <span>左右肘所見（所見なし／OCD分類 Ver.3 Pattern S・I・II・III 各a・b・c）</span>
+            </li>
+            <li class="sheet-check-item">
+              <span class="sheet-num">5</span>
+              <span>備考（必要な特記事項）</span>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="11" y1="8" x2="11" y2="14"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+            OCD分類 Ver.3（2013年）クイック参照図
+          </h2>
+        </div>
+        <button type="button" class="ocd-preview-btn" id="ocd-open-btn" aria-label="OCD分類Ver.3の図を拡大表示">
+          <img id="ocd-thumb" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMTAwIiBoZWlnaHQ9Ijk0MCIgdmlld0JveD0iMCAwIDExMDAgOTQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Iui2hemfs+azouaknOafu+OBq+OCiOOCi09DROWIhumhniBWZXIuM++8iDIwMTPlubTvvInjgqrjg6rjgrjjg4rjg6vmqKHlvI/lm7MiPgogIDxkZWZzPgogICAgPHN0eWxlPgogICAgICAuZm9udCB7IGZvbnQtZmFtaWx5OiAiSGlyYWdpbm8gU2FucyIsICJIaXJhZ2lubyBLYWt1IEdvdGhpYyBQcm9OIiwgIk5vdG8gU2FucyBDSksgSlAiLCAiTm90byBTYW5zIEpQIiwgIll1IEdvdGhpYyIsIE1laXJ5bywgc2Fucy1zZXJpZjsgfQogICAgICAudGl0bGUgeyBmb250LXNpemU6IDI4cHg7IGZvbnQtd2VpZ2h0OiA4MDA7IGZpbGw6ICMwZjI5NDI7IH0KICAgICAgLnN1YnRpdGxlIHsgZm9udC1zaXplOiAxNXB4OyBmb250LXdlaWdodDogNjAwOyBmaWxsOiAjNDc1NTY5OyB9CiAgICAgIC5jb2wtaGVhZCB7IGZvbnQtc2l6ZTogMjRweDsgZm9udC13ZWlnaHQ6IDkwMDsgZmlsbDogIzBmMjk0MjsgfQogICAgICAucm93LXRpdGxlIHsgZm9udC1zaXplOiAyMnB4OyBmb250LXdlaWdodDogOTAwOyBmaWxsOiAjMGYyOTQyOyB9CiAgICAgIC5yb3ctc3ViIHsgZm9udC1zaXplOiAxNXB4OyBmb250LXdlaWdodDogNzAwOyBmaWxsOiAjMGQ5NDg4OyB9CiAgICAgIC5jZWxsLWNhcCB7IGZvbnQtc2l6ZTogMTMuNXB4OyBmb250LXdlaWdodDogNzAwOyBmaWxsOiAjZTJlOGYwOyB9CiAgICAgIC5jZWxsLXRhZyB7IGZvbnQtc2l6ZTogMTNweDsgZm9udC13ZWlnaHQ6IDgwMDsgZmlsbDogIzVlZWFkNDsgfQogICAgICAuY2FydGlsYWdlIHsgZmlsbDogbm9uZTsgc3Ryb2tlOiAjOTRhM2I4OyBzdHJva2Utd2lkdGg6IDIuMjsgc3Ryb2tlLWxpbmVjYXA6IHJvdW5kOyBzdHJva2UtbGluZWpvaW46IHJvdW5kOyBvcGFjaXR5OiAwLjcyOyB9CiAgICAgIC5ib25lIHsgZmlsbDogbm9uZTsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDQuMjsgc3Ryb2tlLWxpbmVjYXA6IHJvdW5kOyBzdHJva2UtbGluZWpvaW46IHJvdW5kOyB9CiAgICAgIC5ib25lLXRoaW4geyBmaWxsOiBub25lOyBzdHJva2U6ICNmZmZmZmY7IHN0cm9rZS13aWR0aDogMi44OyBzdHJva2UtbGluZWNhcDogcm91bmQ7IHN0cm9rZS1saW5lam9pbjogcm91bmQ7IH0KICAgICAgLmxlc2lvbi1maWxsIHsgZmlsbDogIzMzNDE1NTsgc3Ryb2tlOiAjZmZmZmZmOyBzdHJva2Utd2lkdGg6IDIuNDsgc3Ryb2tlLWxpbmVqb2luOiByb3VuZDsgfQogICAgICAuZnJhZ21lbnQgeyBmaWxsOiAjZjhmYWZjOyBzdHJva2U6ICNjYmQ1ZTE7IHN0cm9rZS13aWR0aDogMTsgfQogICAgICAuYWNjZW50IHsgZmlsbDogbm9uZTsgc3Ryb2tlOiAjNWVlYWQ0OyBzdHJva2Utd2lkdGg6IDIuNDsgc3Ryb2tlLWRhc2hhcnJheTogNCAzOyBzdHJva2UtbGluZWNhcDogcm91bmQ7IH0KICAgIDwvc3R5bGU+CiAgPC9kZWZzPgoKICA8IS0tIEJhY2tncm91bmQgJiBPdXRlciBGcmFtZSAtLT4KICA8cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMTEwMCIgaGVpZ2h0PSI5NDAiIGZpbGw9IiNmZmZmZmYiLz4KICA8dGV4dCB4PSIyOCIgeT0iNDIiIGNsYXNzPSJmb250IHRpdGxlIj7otoXpn7Pms6LmpJzmn7vjgavjgojjgosgT0NE5YiG6aGeIFZlci4z77yIMjAxM+W5tO+8ieaooeW8j+WbszwvdGV4dD4KICA8dGV4dCB4PSIxMDcyIiB5PSI0MCIgdGV4dC1hbmNob3I9ImVuZCIgY2xhc3M9ImZvbnQgc3VidGl0bGUiPuS4iuiFlemqqOWwj+mgreODu+mVt+i7uOWDj+OCpOODoeODvOOCuO+8iOOCquODquOCuOODiuODq+S9nOaIkOWbs++8iTwvdGV4dD4KCiAgPCEtLSBHcmlkIEdlb21ldHJ5OiBsZWZ0IGhlYWRlciAxNTBweCAoMjQuLjE3NCksIDMgY29scyBvZiAzMDBweCAoMTc0LCA0NzQsIDc3NC4uMTA3NCksIGhlYWRlciByb3cgNDhweCAoNjAuLjEwOCksIDQgcm93cyBvZiAxOTZweCAoMTA4LCAzMDQsIDUwMCwgNjk2Li44OTIpIC0tPgogIDxyZWN0IHg9IjI0IiB5PSI2MCIgd2lkdGg9IjEwNTAiIGhlaWdodD0iODMyIiByeD0iNiIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjMGYyOTQyIiBzdHJva2Utd2lkdGg9IjIuNSIvPgoKICA8IS0tIENvbHVtbiBIZWFkZXIgQmFja2dyb3VuZCAtLT4KICA8cmVjdCB4PSIyNCIgeT0iNjAiIHdpZHRoPSIxMDUwIiBoZWlnaHQ9IjQ4IiBmaWxsPSIjZTJlOGYwIi8+CiAgPGxpbmUgeDE9IjI0IiB5MT0iMTA4IiB4Mj0iMTA3NCIgeTI9IjEwOCIgc3Ryb2tlPSIjMGYyOTQyIiBzdHJva2Utd2lkdGg9IjIiLz4KCiAgPCEtLSBSb3cgRGl2aWRlcnMgLS0+CiAgPGxpbmUgeDE9IjI0IiB5MT0iMzA0IiB4Mj0iMTA3NCIgeTI9IjMwNCIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDxsaW5lIHgxPSIyNCIgeTE9IjUwMCIgeDI9IjEwNzQiIHkyPSI1MDAiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8bGluZSB4MT0iMjQiIHkxPSI2OTYiIHgyPSIxMDc0IiB5Mj0iNjk2IiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMS44Ii8+CgogIDwhLS0gQ29sdW1uIERpdmlkZXJzIC0tPgogIDxsaW5lIHgxPSIxNzQiIHkxPSI2MCIgeDI9IjE3NCIgeTI9Ijg5MiIgc3Ryb2tlPSIjMGYyOTQyIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8bGluZSB4MT0iNDc0IiB5MT0iNjAiIHgyPSI0NzQiIHkyPSI4OTIiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8bGluZSB4MT0iNzc0IiB5MT0iNjAiIHgyPSI3NzQiIHkyPSI4OTIiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KCiAgPCEtLSBDb2x1bW4gTGFiZWxzIC0tPgogIDx0ZXh0IHg9Ijk5IiB5PSI5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9ImZvbnQgc3VidGl0bGUiPuWIhumhnjwvdGV4dD4KICA8dGV4dCB4PSIzMjQiIHk9IjkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0iZm9udCBjb2wtaGVhZCI+YTwvdGV4dD4KICA8dGV4dCB4PSI2MjQiIHk9IjkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0iZm9udCBjb2wtaGVhZCI+YjwvdGV4dD4KICA8dGV4dCB4PSI5MjQiIHk9IjkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0iZm9udCBjb2wtaGVhZCI+YzwvdGV4dD4KCiAgPCEtLSBSb3cgTGFiZWxzIC0tPgogIDxnIGNsYXNzPSJmb250Ij4KICAgIDx0ZXh0IHg9Ijk5IiB5PSIxOTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJyb3ctdGl0bGUiPlBhdHRlcm4gUzwvdGV4dD4KICAgIDx0ZXh0IHg9Ijk5IiB5PSIyMjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJyb3ctc3ViIj7vvIjliJ3mnJ/vvIk8L3RleHQ+CgogICAgPHRleHQgeD0iOTkiIHk9IjM5NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9InJvdy10aXRsZSI+UGF0dGVybiBJPC90ZXh0PgogICAgPHRleHQgeD0iOTkiIHk9IjQyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9InJvdy1zdWIiPu+8iOmAj+S6ruacn++8iTwvdGV4dD4KCiAgICA8dGV4dCB4PSI5OSIgeT0iNTkwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0icm93LXRpdGxlIj5QYXR0ZXJuIElJPC90ZXh0PgogICAgPHRleHQgeD0iOTkiIHk9IjYxOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9InJvdy1zdWIiPu+8iOWIhumbouacn++8iTwvdGV4dD4KCiAgICA8dGV4dCB4PSI5OSIgeT0iNzg2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0icm93LXRpdGxlIj5QYXR0ZXJuIElJSTwvdGV4dD4KICAgIDx0ZXh0IHg9Ijk5IiB5PSI4MTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJyb3ctc3ViIj7vvIjpgYrpm6LmnJ/vvIk8L3RleHQ+CiAgPC9nPgoKICA8IS0tID09PT09PT09PT09PT09PT09PT09PSBST1cgUyAoeT0xMDguLjMwNCkgPT09PT09PT09PT09PT09PT09PT09IC0tPgogIDwhLS0gUy1hIC0tPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE5MCwxMjApIj4KICAgIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIyNjgiIGhlaWdodD0iMTcyIiByeD0iOCIgZmlsbD0iIzBhMGYxOCIvPgogICAgPHRleHQgeD0iMTQiIHk9IjIyIiBjbGFzcz0iZm9udCBjZWxsLXRhZyI+Uy1hPC90ZXh0PgogICAgPCEtLSBPdXRlciBjYXJ0aWxhZ2UgY29udG91ciAtLT4KICAgIDxwYXRoIGNsYXNzPSJjYXJ0aWxhZ2UiIGQ9Ik0gMTggNzYgTCAxMDYgNzYgQyAxNDIgMzYsIDIxMiA0MiwgMjI0IDEyNCIvPgogICAgPCEtLSBJbm5lciBzdWJjaG9uZHJhbCBib25lIHdpdGggbWlsZCBzdXBlcmZpY2lhbCBpcnJlZ3VsYXJpdHkgb24gZG9tZSAtLT4KICAgIDxwYXRoIGNsYXNzPSJib25lIiBkPSJNIDE4IDg1IEwgMTA0IDg1IEMgMTI4IDU4LCAxNTQgNTEsIDE3NCA1MyBMIDE4MCA1NyBMIDE4NiA1NCBMIDE5MiA2MCBMIDE5OCA2MSBDIDIxMCA3NCwgMjE0IDk2LCAyMTUgMTI0Ii8+CiAgICA8Y2lyY2xlIGN4PSIxODYiIGN5PSI1NiIgcj0iMTQiIGNsYXNzPSJhY2NlbnQiLz4KICAgIDx0ZXh0IHg9IjEzNCIgeT0iMTU0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0iZm9udCBjZWxsLWNhcCI+6Luf6aqo5LiL6aqo44Gu6Lu95bqm5LiN5pW077yI6YCj57aa5oCn44GC44KK77yJPC90ZXh0PgogIDwvZz4KCiAgPCEtLSBTLWIgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDkwLDEyMCkiPgogICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjI2OCIgaGVpZ2h0PSIxNzIiIHJ4PSI4IiBmaWxsPSIjMGEwZjE4Ii8+CiAgICA8dGV4dCB4PSIxNCIgeT0iMjIiIGNsYXNzPSJmb250IGNlbGwtdGFnIj5TLWI8L3RleHQ+CiAgICA8cGF0aCBjbGFzcz0iY2FydGlsYWdlIiBkPSJNIDE4IDc2IEwgMTA2IDc2IEMgMTQyIDM2LCAyMTIgNDIsIDIyNCAxMjQiLz4KICAgIDwhLS0gTG9jYWxpemVkIHNtYWxsIGJyZWFrcyBpbiBzdWJjaG9uZHJhbCBib25lIC0tPgogICAgPHBhdGggY2xhc3M9ImJvbmUiIGQ9Ik0gMTggODUgTCAxMDQgODUgQyAxMjggNTgsIDE1MCA1MSwgMTcwIDUzIi8+CiAgICA8cGF0aCBjbGFzcz0iYm9uZSIgZD0iTSAxODMgNTYgQyAxOTQgNjEsIDIwMyA3MiwgMjA4IDg2Ii8+CiAgICA8cGF0aCBjbGFzcz0iYm9uZSIgZD0iTSAyMTIgOTggQyAyMTQgMTA2LCAyMTUgMTE1LCAyMTUgMTI0Ii8+CiAgICA8dGV4dCB4PSIxMzQiIHk9IjE1NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9ImZvbnQgY2VsbC1jYXAiPui7n+mqqOS4i+mqqOOBrumZkOWxgOaAp+aWreijgjwvdGV4dD4KICA8L2c+CgogIDwhLS0gUy1jIC0tPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc5MCwxMjApIj4KICAgIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIyNjgiIGhlaWdodD0iMTcyIiByeD0iOCIgZmlsbD0iIzBhMGYxOCIvPgogICAgPHRleHQgeD0iMTQiIHk9IjIyIiBjbGFzcz0iZm9udCBjZWxsLXRhZyI+Uy1jPC90ZXh0PgogICAgPHBhdGggY2xhc3M9ImNhcnRpbGFnZSIgZD0iTSAxOCA3NiBMIDEwNiA3NiBDIDE0MiAzNiwgMjEyIDQyLCAyMjQgMTI0Ii8+CiAgICA8cGF0aCBjbGFzcz0iYm9uZSIgZD0iTSAxOCA4NSBMIDEwNCA4NSBDIDEzOCA0NSwgMjA0IDUxLCAyMTUgMTI0Ii8+CiAgICA8IS0tIFNtYWxsIGN5c3QtbGlrZSBoeXBvZWNob2ljIG92YWwgYmVuZWF0aCBpbnRhY3QgY29ydGV4IC0tPgogICAgPGVsbGlwc2UgY3g9IjE4NiIgY3k9IjY4IiByeD0iOSIgcnk9IjUuNSIgdHJhbnNmb3JtPSJyb3RhdGUoMzAgMTg2IDY4KSIgZmlsbD0iIzBhMGYxOCIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIvPgogICAgPHRleHQgeD0iMTM0IiB5PSIxNTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJmb250IGNlbGwtY2FwIj7ou5/pqqjkuIvpqqjnm7TkuIvjga7lsI/lmqLog57mp5jlg488L3RleHQ+CiAgPC9nPgoKICA8IS0tID09PT09PT09PT09PT09PT09PT09PSBST1cgSSAoeT0zMDQuLjUwMCkgPT09PT09PT09PT09PT09PT09PT09IC0tPgogIDwhLS0gSS1hIC0tPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE5MCwzMTYpIj4KICAgIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIyNjgiIGhlaWdodD0iMTcyIiByeD0iOCIgZmlsbD0iIzBhMGYxOCIvPgogICAgPHRleHQgeD0iMTQiIHk9IjIyIiBjbGFzcz0iZm9udCBjZWxsLXRhZyI+SS1hPC90ZXh0PgogICAgPHBhdGggY2xhc3M9ImNhcnRpbGFnZSIgZD0iTSAxOCA3NiBMIDEwNiA3NiBDIDE0MiAzNiwgMjEyIDQyLCAyMjQgMTI0Ii8+CiAgICA8cGF0aCBjbGFzcz0iYm9uZSIgZD0iTSAxOCA4NSBMIDEwNCA4NSBDIDEzMCA1NiwgMTU2IDUwLCAxNzMgNTMgQyAxODQgNTYsIDE5NiA2NiwgMjA0IDgwIEMgMjEwIDkyLCAyMTQgMTA4LCAyMTUgMTI0Ii8+CiAgICA8IS0tIFNoYWxsb3cgZGVwcmVzc2lvbiAvIGZsYXR0ZW5pbmcgLS0+CiAgICA8cGF0aCBjbGFzcz0ibGVzaW9uLWZpbGwiIGQ9Ik0gMTcxIDUzIEMgMTc1IDY4LCAxODkgNzcsIDIwMiA3NiBDIDE5NCA2NCwgMTgzIDU2LCAxNzEgNTMgWiIvPgogICAgPGNpcmNsZSBjeD0iMTgwIiBjeT0iNjIiIHI9IjIuMiIgZmlsbD0iI2NiZDVlMSIvPgogICAgPGNpcmNsZSBjeD0iMTg4IiBjeT0iNjgiIHI9IjIiIGZpbGw9IiNjYmQ1ZTEiLz4KICAgIDx0ZXh0IHg9IjEzNCIgeT0iMTU0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0iZm9udCBjZWxsLWNhcCI+6Lu95bqm5omB5bmz5YyW44O75rWF44GE6Zml5Ye577yI6KGo5bGk6YCj57aa77yJPC90ZXh0PgogIDwvZz4KCiAgPCEtLSBJLWIgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDkwLDMxNikiPgogICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjI2OCIgaGVpZ2h0PSIxNzIiIHJ4PSI4IiBmaWxsPSIjMGEwZjE4Ii8+CiAgICA8dGV4dCB4PSIxNCIgeT0iMjIiIGNsYXNzPSJmb250IGNlbGwtdGFnIj5JLWI8L3RleHQ+CiAgICA8cGF0aCBjbGFzcz0iY2FydGlsYWdlIiBkPSJNIDE4IDc2IEwgMTA2IDc2IEMgMTQyIDM2LCAyMTIgNDIsIDIyNCAxMjQiLz4KICAgIDxwYXRoIGNsYXNzPSJib25lIiBkPSJNIDE4IDg1IEwgMTA0IDg1IEMgMTM0IDUxLCAxNzIgNDgsIDE5NiA2NiBDIDIwOSA4MCwgMjE0IDEwMiwgMjE1IDEyNCIvPgogICAgPCEtLSBEaXN0aW5jdCBvdmFsIHN1YmNob25kcmFsIGRlcHJlc3Npb24gd2l0aCBpcnJlZ3VsYXIgYmFzZSAtLT4KICAgIDxwYXRoIGNsYXNzPSJsZXNpb24tZmlsbCIgZD0iTSAxNjAgNTQgQyAxNjAgNzYsIDE4NCA5MiwgMjA0IDgyIEMgMTk2IDY2LCAxODAgNTQsIDE2MCA1NCBaIi8+CiAgICA8ZWxsaXBzZSBjeD0iMTgwIiBjeT0iNzAiIHJ4PSI2IiByeT0iMy41IiB0cmFuc2Zvcm09InJvdGF0ZSgyOCAxODAgNzApIiBmaWxsPSIjMGEwZjE4IiBzdHJva2U9IiNjYmQ1ZTEiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgICA8Y2lyY2xlIGN4PSIxOTIiIGN5PSI3NiIgcj0iMi42IiBmaWxsPSIjY2JkNWUxIi8+CiAgICA8dGV4dCB4PSIxMzQiIHk9IjE1NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9ImZvbnQgY2VsbC1jYXAiPuaYjueereOBqualleWGhueKtumZpeWHue+8iOihqOWxpOmAo+e2mu+8iTwvdGV4dD4KICA8L2c+CgogIDwhLS0gSS1jIC0tPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc5MCwzMTYpIj4KICAgIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIyNjgiIGhlaWdodD0iMTcyIiByeD0iOCIgZmlsbD0iIzBhMGYxOCIvPgogICAgPHRleHQgeD0iMTQiIHk9IjIyIiBjbGFzcz0iZm9udCBjZWxsLXRhZyI+SS1jPC90ZXh0PgogICAgPHBhdGggY2xhc3M9ImNhcnRpbGFnZSIgZD0iTSAxOCA3NiBMIDEwNiA3NiBDIDE0MiAzNiwgMjEyIDQyLCAyMjQgMTI0Ii8+CiAgICA8IS0tIENvbnRpbnVvdXMgdGhpbiBvdmVybHlpbmcgY2FydGlsYWdlLWJvbmUgYnJpZGdlIC0tPgogICAgPHBhdGggY2xhc3M9ImJvbmUtdGhpbiIgZD0iTSAxOCA4NSBMIDEwNCA4NSBDIDEzNiA0NywgMjA0IDUxLCAyMTUgMTI0Ii8+CiAgICA8IS0tIFdpZGUgZGVlcCBzZXJyYXRlZCBzdWJjaG9uZHJhbCBmbG9vciAtLT4KICAgIDxwYXRoIGNsYXNzPSJib25lIiBkPSJNIDE1MCA1NiBMIDE1NCA3OCBMIDE2NiA3NiBMIDE3MiA5MiBMIDE4NSA4OCBMIDE5NCA5OCBMIDIxMCA5NiBMIDIxNSAxMjQiLz4KICAgIDxwYXRoIGNsYXNzPSJib25lIiBkPSJNIDE4IDg1IEwgMTA0IDg1IEMgMTIyIDY1LCAxMzggNTYsIDE1MCA1NiIvPgogICAgPHRleHQgeD0iMTM0IiB5PSIxNTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJmb250IGNlbGwtY2FwIj7luoPnr4Tjgafmt7HjgYTpi7jmra/nirbpmaXlh7nvvIjooajlsaTpgKPntprvvIk8L3RleHQ+CiAgPC9nPgoKICA8IS0tID09PT09PT09PT09PT09PT09PT09PSBST1cgSUkgKHk9NTAwLi42OTYpID09PT09PT09PT09PT09PT09PT09PSAtLT4KICA8IS0tIElJLWEgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTkwLDUxMikiPgogICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjI2OCIgaGVpZ2h0PSIxNzIiIHJ4PSI4IiBmaWxsPSIjMGEwZjE4Ii8+CiAgICA8dGV4dCB4PSIxNCIgeT0iMjIiIGNsYXNzPSJmb250IGNlbGwtdGFnIj5JSS1hPC90ZXh0PgogICAgPCEtLSBDYXJ0aWxhZ2Ugd2l0aCBsb2NhbGl6ZWQgYnJlYWsgLS0+CiAgICA8cGF0aCBjbGFzcz0iY2FydGlsYWdlIiBkPSJNIDE4IDc2IEwgMTA2IDc2IEMgMTMwIDQ5LCAxNTYgNDQsIDE3NCA0NyIvPgogICAgPHBhdGggY2xhc3M9ImNhcnRpbGFnZSIgZD0iTSAxOTIgNTUgQyAyMTAgNjksIDIyMCA5NCwgMjI0IDEyNCIvPgogICAgPCEtLSBCcm9rZW4gZG9tZSBkcm9wcGluZyBpbnRvIGRlZXAgaXJyZWd1bGFyIGNyYXRlciAtLT4KICAgIDxwYXRoIGNsYXNzPSJib25lIiBkPSJNIDE4IDg1IEwgMTA0IDg1IEMgMTI0IDYyLCAxNDQgNTQsIDE2MiA1NSBMIDE2NCA3NCBMIDE3NiA3NiBMIDE4MiA5MCBMIDE5NCA4NiBMIDIwNCA5NCBMIDIxMSA5NCBMIDIxNSAxMjQiLz4KICAgIDxwYXRoIGNsYXNzPSJib25lLXRoaW4iIGQ9Ik0gMTc4IDU4IEMgMTk0IDY0LCAyMDYgNzgsIDIxMiA5NCIvPgogICAgPHRleHQgeD0iMTM0IiB5PSIxNTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJmb250IGNlbGwtY2FwIj7ooajlsaTmlq3oo4LvvIvmt7HjgYTpmaXlh7njg7vmrrXlt648L3RleHQ+CiAgPC9nPgoKICA8IS0tIElJLWIgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDkwLDUxMikiPgogICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjI2OCIgaGVpZ2h0PSIxNzIiIHJ4PSI4IiBmaWxsPSIjMGEwZjE4Ii8+CiAgICA8dGV4dCB4PSIxNCIgeT0iMjIiIGNsYXNzPSJmb250IGNlbGwtdGFnIj5JSS1iPC90ZXh0PgogICAgPHBhdGggY2xhc3M9ImNhcnRpbGFnZSIgZD0iTSAxOCA3NiBMIDEwNiA3NiBDIDEzOCA0MCwgMjAyIDQ0LCAyMjAgMTAwIi8+CiAgICA8cGF0aCBjbGFzcz0iYm9uZSIgZD0iTSAxOCA4NSBMIDEwNCA4NSBDIDEzMCA1NSwgMTYwIDUwLCAxODAgNTUiLz4KICAgIDxwYXRoIGNsYXNzPSJib25lIiBkPSJNIDIwOCA4MiBDIDIxMiA5NCwgMjE0IDEwOCwgMjE1IDEyNCIvPgogICAgPCEtLSBDYXZpdHkgd2l0aCBzZXBhcmF0ZWQgb3N0ZW9jaG9uZHJhbCBmcmFnbWVudHMgaW5zaWRlIC0tPgogICAgPHBhdGggY2xhc3M9ImJvbmUiIGQ9Ik0gMTU2IDU4IEwgMTU4IDc2IEwgMTc0IDk2IEwgMTk4IDk0IEwgMjA4IDgyIi8+CiAgICA8ZWxsaXBzZSBjeD0iMTc0IiBjeT0iNjgiIHJ4PSI5IiByeT0iNSIgdHJhbnNmb3JtPSJyb3RhdGUoMjQgMTc0IDY4KSIgY2xhc3M9ImZyYWdtZW50Ii8+CiAgICA8ZWxsaXBzZSBjeD0iMTkyIiBjeT0iNzkiIHJ4PSIxMCIgcnk9IjUiIHRyYW5zZm9ybT0icm90YXRlKDM0IDE5MiA3OSkiIGNsYXNzPSJmcmFnbWVudCIvPgogICAgPGNpcmNsZSBjeD0iMTc3IiBjeT0iODMiIHI9IjQiIGNsYXNzPSJmcmFnbWVudCIvPgogICAgPHRleHQgeD0iMTM0IiB5PSIxNTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGNsYXNzPSJmb250IGNlbGwtY2FwIj7pmaXlh7nlhoXjgavliIbpm6Lpqqjou5/pqqjniYfjgYLjgoo8L3RleHQ+CiAgPC9nPgoKICA8IS0tIElJLWMgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzkwLDUxMikiPgogICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjI2OCIgaGVpZ2h0PSIxNzIiIHJ4PSI4IiBmaWxsPSIjMGEwZjE4Ii8+CiAgICA8dGV4dCB4PSIxNCIgeT0iMjIiIGNsYXNzPSJmb250IGNlbGwtdGFnIj5JSS1jPC90ZXh0PgogICAgPCEtLSBUaGlja2VuZWQgbGlmdGVkIG9zdGVvY2hvbmRyYWwgZmxhcCBwcm90cnVkaW5nIHVwd2FyZCAtLT4KICAgIDxwYXRoIGNsYXNzPSJjYXJ0aWxhZ2UiIGQ9Ik0gMTggNzYgTCAxMDYgNzYgQyAxMjggNTIsIDE0OCA0NSwgMTY2IDQ0Ii8+CiAgICA8cGF0aCBjbGFzcz0iYm9uZSIgZD0iTSAxOCA4NSBMIDEwNCA4NSBDIDEyNiA2MCwgMTQ0IDU0LCAxNTYgNTQgTCAxNjAgODAgTCAxNzIgODIgTCAxODAgOTYgTCAxOTQgOTIgTCAyMDggMTAwIEwgMjE0IDEyNCIvPgogICAgPCEtLSBFbGV2YXRlZCBzZXBhcmF0ZWQgY2FwIC0tPgogICAgPHBhdGggZD0iTSAxNjQgNDYgQyAxODQgNDIsIDIwOCA1OCwgMjE5IDg4IEwgMjA4IDkyIEMgMTk4IDY2LCAxNzkgNTMsIDE2MiA1NyBaIiBmaWxsPSIjOTRhM2I4IiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICA8cGF0aCBjbGFzcz0iYWNjZW50IiBkPSJNIDE2MiA2MCBDIDE3OCA1OCwgMTk0IDY5LCAyMDIgODQiLz4KICAgIDx0ZXh0IHg9IjEzNCIgeT0iMTU0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBjbGFzcz0iZm9udCBjZWxsLWNhcCI+6aqo6Luf6aqo54mH44Gu5rWu44GN5LiK44GM44KK44O756qB5Ye6PC90ZXh0PgogIDwvZz4KCiAgPCEtLSA9PT09PT09PT09PT09PT09PT09PT0gUk9XIElJSSAoeT02OTYuLjg5MikgPT09PT09PT09PT09PT09PT09PT09IC0tPgogIDwhLS0gSUlJLWEgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTkwLDcwOCkiPgogICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjI2OCIgaGVpZ2h0PSIxNzIiIHJ4PSI4IiBmaWxsPSIjMGEwZjE4Ii8+CiAgICA8dGV4dCB4PSIxNCIgeT0iMjIiIGNsYXNzPSJmb250IGNlbGwtdGFnIj5JSUktYTwvdGV4dD4KICAgIDxwYXRoIGNsYXNzPSJib25lIiBkPSJNIDE4IDg1IEwgMTA0IDg1IEMgMTIwIDY3LCAxMzYgNTgsIDE1MiA1NyIvPgogICAgPCEtLSBMYXJnZSBkZWVwIGRlZmVjdCBmbG9vciAtLT4KICAgIDxwYXRoIGNsYXNzPSJib25lIiBkPSJNIDE0OCA3NiBMIDE2MiA3OCBMIDE3MCA5NiBMIDE4NCA5NCBMIDE5MiAxMDYgTCAyMDQgMTAwIEwgMjEyIDEwMiBMIDIxNSAxMjQiLz4KICAgIDwhLS0gRGlzY29udGludW91cyBhcmMgcmVtbmFudCBhYm92ZSBkZWZlY3QgLS0+CiAgICA8cGF0aCBjbGFzcz0iYm9uZS10aGluIiBkPSJNIDE2MiA0OSBDIDE4NCA0NCwgMjA1IDU2LCAyMTQgNzgiLz4KICAgIDxwYXRoIGNsYXNzPSJjYXJ0aWxhZ2UiIGQ9Ik0gMjE4IDg2IEMgMjIxIDk4LCAyMjMgMTExLCAyMjQgMTI0Ii8+CiAgICA8dGV4dCB4PSIxMzQiIHk9IjE1NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9ImZvbnQgY2VsbC1jYXAiPuWkp+OBjeOBquasoOaQjeODu+ihqOWxpOaWreijgu+8iOaui+WtmOW8p++8iTwvdGV4dD4KICA8L2c+CgogIDwhLS0gSUlJLWIgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDkwLDcwOCkiPgogICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjI2OCIgaGVpZ2h0PSIxNzIiIHJ4PSI4IiBmaWxsPSIjMGEwZjE4Ii8+CiAgICA8dGV4dCB4PSIxNCIgeT0iMjIiIGNsYXNzPSJmb250IGNlbGwtdGFnIj5JSUktYjwvdGV4dD4KICAgIDxwYXRoIGNsYXNzPSJib25lIiBkPSJNIDE4IDg1IEwgMTA0IDg1IEMgMTE4IDY5LCAxMzIgNjEsIDE0NCA1OSIvPgogICAgPCEtLSBEZWVwIGNyYXRlciBmbG9vciAtLT4KICAgIDxwYXRoIGNsYXNzPSJib25lIiBkPSJNIDE0OCA4MCBMIDE2MiA5NCBMIDE3OCA5NiBMIDE4OCAxMDggTCAyMDQgMTAyIEwgMjEzIDEyNCIvPgogICAgPCEtLSBTY2F0dGVyZWQgbG9vc2UgYm9kaWVzIC8gZnJhZ21lbnRlZCBwaWVjZXMgLS0+CiAgICA8ZWxsaXBzZSBjeD0iMTQ0IiBjeT0iNDkiIHJ4PSIxMCIgcnk9IjMuOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTMyIDE0NCA0OSkiIGNsYXNzPSJmcmFnbWVudCIvPgogICAgPGVsbGlwc2UgY3g9IjE3MCIgY3k9IjQyIiByeD0iOCIgcnk9IjMuOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTggMTcwIDQyKSIgY2xhc3M9ImZyYWdtZW50Ii8+CiAgICA8ZWxsaXBzZSBjeD0iMTkyIiBjeT0iNDYiIHJ4PSI5IiByeT0iNCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE0IDE5MiA0NikiIGNsYXNzPSJmcmFnbWVudCIvPgogICAgPGVsbGlwc2UgY3g9IjE3MiIgY3k9IjYwIiByeD0iNyIgcnk9IjQiIHRyYW5zZm9ybT0icm90YXRlKDI1IDE3MiA2MCkiIGNsYXNzPSJmcmFnbWVudCIvPgogICAgPGVsbGlwc2UgY3g9IjE5NCIgY3k9IjY0IiByeD0iOCIgcnk9IjMuOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTIgMTk0IDY0KSIgY2xhc3M9ImZyYWdtZW50Ii8+CiAgICA8ZWxsaXBzZSBjeD0iMjE1IiBjeT0iNjAiIHJ4PSI3IiByeT0iMy44IiB0cmFuc2Zvcm09InJvdGF0ZSg0MiAyMTUgNjApIiBjbGFzcz0iZnJhZ21lbnQiLz4KICAgIDxlbGxpcHNlIGN4PSIyMDciIGN5PSI4MCIgcng9IjgiIHJ5PSIzLjYiIHRyYW5zZm9ybT0icm90YXRlKDM1IDIwNyA4MCkiIGNsYXNzPSJmcmFnbWVudCIvPgogICAgPGVsbGlwc2UgY3g9IjIyMiIgY3k9Ijk2IiByeD0iNiIgcnk9IjMuMiIgdHJhbnNmb3JtPSJyb3RhdGUoNTYgMjIyIDk2KSIgY2xhc3M9ImZyYWdtZW50Ii8+CiAgICA8dGV4dCB4PSIxMzQiIHk9IjE1NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9ImZvbnQgY2VsbC1jYXAiPumqqOi7n+mqqOeJh+OBruegtOegleODu+ikh+aVsOmBiumbouS9kzwvdGV4dD4KICA8L2c+CgogIDwhLS0gSUlJLWMgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzkwLDcwOCkiPgogICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjI2OCIgaGVpZ2h0PSIxNzIiIHJ4PSI4IiBmaWxsPSIjMGEwZjE4Ii8+CiAgICA8dGV4dCB4PSIxNCIgeT0iMjIiIGNsYXNzPSJmb250IGNlbGwtdGFnIj5JSUktYzwvdGV4dD4KICAgIDxwYXRoIGNsYXNzPSJib25lIiBkPSJNIDE4IDg1IEwgMTA0IDg1IEMgMTIyIDY1LCAxNDQgNTUsIDE2NiA1NiIvPgogICAgPCEtLSBGbGF0dGVuZWQgaXJyZWd1bGFyIGJyb2FkIGxvc3Mgb2YgY29udG91ciAtLT4KICAgIDxwYXRoIGNsYXNzPSJib25lIiBkPSJNIDE2NCA1NiBMIDE4MCA2OCBMIDE5NCA3NCBMIDIwNCA4OCBMIDIxMSAxMDIgTCAyMTUgMTI0Ii8+CiAgICA8IS0tIEZhaW50IGZsb2F0aW5nIHJpbSBsaW5lIGFib3ZlIC0tPgogICAgPHBhdGggY2xhc3M9ImJvbmUtdGhpbiIgb3BhY2l0eT0iMC44NSIgZD0iTSAxOTIgNDMgQyAyMDYgNDYsIDIxOCA1NiwgMjI2IDcwIi8+CiAgICA8dGV4dCB4PSIxMzQiIHk9IjE1NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgY2xhc3M9ImZvbnQgY2VsbC1jYXAiPuW6g+evhOOBquasoOaQjeODu+i8qumDrea2iOWksTwvdGV4dD4KICA8L2c+CgogIDwhLS0gRm9vdGVyIE5vdGUgLS0+CiAgPHRleHQgeD0iMjgiIHk9IjkyMiIgY2xhc3M9ImZvbnQgc3VidGl0bGUiPuKAu+WPguiAg+ebruWuieeUqOOBruOCquODquOCuOODiuODq+aooeW8j+Wbs+OBp+OBmeOAguacgOe1guWIpOWumuOBr+WMu+W4q++8iOS8iuWdquWMu+W4q++8ieOBiuOCiOOBs+WOn+WFuOOBruWIhumhnuihqOOBq+OBpuOBlOeiuuiqjeOBj+OBoOOBleOBhOOAgjwvdGV4dD4KPC9zdmc+Cg==" alt="超音波検査によるOCD分類Ver.3（2013年）オリジナル模式図">
+          <span class="ocd-zoom-cta">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            タップして拡大表示
+          </span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Tab Bar -->
+  <nav class="bottom-nav" aria-label="メインタブ">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn is-active" data-tab="timetable" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>タイム</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="counter" aria-selected="false">
+        <span class="nav-badge is-navy tabular" id="nav-badge-counter">a0</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <line x1="8" y1="12" x2="16" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="16"></line>
+        </svg>
+        <span>連番</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="checklist" aria-selected="false">
+        <span class="nav-badge tabular" id="nav-badge-check">0/26</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 11 12 14 22 4"></polyline>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+        <span>チェック</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="guide" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>案内</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- In-page Confirmation Modal -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-dialog">
+      <h3 class="modal-title" id="confirm-modal-title">確認</h3>
+      <p class="modal-msg" id="confirm-modal-msg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" id="confirm-cancel-btn">キャンセル</button>
+        <button type="button" class="btn-modal-confirm" id="confirm-ok-btn">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Number Edit Modal -->
+  <div class="modal-backdrop" id="num-edit-modal" role="dialog" aria-modal="true" aria-labelledby="num-edit-title">
+    <div class="modal-dialog">
+      <h3 class="modal-title" id="num-edit-title">連番を直接修正</h3>
+      <p class="modal-msg" id="num-edit-desc">機器 a の現在の連番（0以上の整数）を入力してください。</p>
+      <input type="number" inputmode="numeric" min="0" max="999" class="modal-num-input tabular" id="num-edit-input" value="0">
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" id="num-edit-cancel">キャンセル</button>
+        <button type="button" class="btn-modal-confirm is-navy" id="num-edit-save">変更する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OCD Ver.3 Fullscreen Lightbox Modal -->
+  <div class="ocd-modal" id="ocd-modal" role="dialog" aria-modal="true" aria-label="OCD分類Ver.3 拡大表示">
+    <div class="ocd-modal-bar">
+      <span class="ocd-modal-title">OCD分類 Ver.3（2013年）</span>
+      <div class="ocd-modal-btns">
+        <button type="button" class="ocd-bar-btn" id="ocd-zoom-toggle">160% 拡大</button>
+        <button type="button" class="ocd-bar-btn is-close" id="ocd-close-btn">× 閉じる</button>
+      </div>
+    </div>
+    <div class="ocd-modal-scroll" id="ocd-modal-scroll">
+      <img class="ocd-modal-img" id="ocd-modal-img" alt="超音波検査によるOCD分類Ver.3（2013年）オリジナル模式図">
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'baseball_elbow_2027_v1';
+      var UNITS = ['a', 'b', 'c'];
+
+      var TIMETABLE = [
+        {
+          id: 'meet',
+          start: '08:30',
+          end: '09:00',
+          shortLabel: '集合・出発',
+          title: '病院集合・機器積込＆出発',
+          desc: '前日準備した機器・荷物を車へ積み込んで会場へ移動',
+          tags: ['出発前'],
+          isGroup: false
+        },
+        {
+          id: 'setup',
+          start: '09:00',
+          end: '10:00',
+          shortLabel: '開錠・設営',
+          title: '開錠・車横付け搬入・設営',
+          desc: '9:00前は未開錠。運営スタッフと協力して2F体育館へ搬入',
+          tags: ['2F体育館', '土足厳禁'],
+          isGroup: false
+        },
+        {
+          id: 'g1',
+          start: '10:00',
+          end: '11:00',
+          shortLabel: '①班 進行中',
+          title: '①班：超音波検査',
+          desc: '同時進行：②班（肘検診・体操指導）',
+          tags: ['12/16時点目安 26名', '上限30名'],
+          isGroup: true
+        },
+        {
+          id: 'b1',
+          start: '11:00',
+          end: '11:15',
+          shortLabel: '入れ替え',
+          title: '入れ替え・休憩',
+          desc: 'ブース拭き取り・機材と評価表連番の確認',
+          tags: ['15分'],
+          isGroup: false
+        },
+        {
+          id: 'g2',
+          start: '11:15',
+          end: '12:15',
+          shortLabel: '②班 進行中',
+          title: '②班：超音波検査',
+          desc: '同時進行：①班（肘検診・体操指導）',
+          tags: ['12/16時点目安 29名'],
+          isGroup: true
+        },
+        {
+          id: 'lunch',
+          start: '12:15',
+          end: '13:15',
+          shortLabel: '昼休憩',
+          title: '昼休憩',
+          desc: 'お弁当あり（2F 第1研修室 スタッフルーム等）',
+          tags: ['60分', '午前の部終了'],
+          isGroup: false
+        },
+        {
+          id: 'g3',
+          start: '13:15',
+          end: '14:15',
+          shortLabel: '③班 進行中',
+          title: '③班：超音波検査',
+          desc: '同時進行：④班（肘検診・体操指導）',
+          tags: ['12/16時点目安 30名'],
+          isGroup: true
+        },
+        {
+          id: 'b2',
+          start: '14:15',
+          end: '14:30',
+          shortLabel: '入れ替え',
+          title: '入れ替え・休憩',
+          desc: 'ブース拭き取り・機材と評価表連番の確認',
+          tags: ['15分'],
+          isGroup: false
+        },
+        {
+          id: 'g4',
+          start: '14:30',
+          end: '15:30',
+          shortLabel: '④班 進行中',
+          title: '④班：超音波検査',
+          desc: '同時進行：③班（肘検診・体操指導）',
+          tags: ['12/16時点目安 29名'],
+          isGroup: true
+        },
+        {
+          id: 'cleanup',
+          start: '15:30',
+          end: '16:30',
+          shortLabel: '撤収・片付け',
+          title: '撤収・片付け',
+          desc: '15:30〜 終了次第撤収。機器・借用備品・立替領収書の確認',
+          tags: ['終了後'],
+          isGroup: false
+        }
+      ];
+
+      var CHECKLIST_SECTIONS = [
+        {
+          id: 'sec-pre',
+          title: '1. 機器事前確認（4点）＋事前事務',
+          subtitle: '前日〜前々日の搬入時に業者確認',
+          type: 'single',
+          items: [
+            { id: 'pre_op', label: '操作方法', note: 'プローブ切替・ゲイン・深度等' },
+            { id: 'pre_bm', label: 'ボディマーク', note: '左右表示の確認' },
+            { id: 'pre_ann', label: 'アノテーション', note: '注釈入力の確認' },
+            { id: 'pre_save', label: '画像保存', note: 'ID入力（a1/b1/c1...）と保存手順' },
+            { id: 'pre_paper', label: '兼業届の提出', note: '営利企業等従事許可申請書：9:00〜15:00・休憩1h＝5h目安' }
+          ]
+        },
+        {
+          id: 'sec-booth',
+          title: '2. 各台備品（×3台：a / b / c）',
+          subtitle: '台ごとにチェックできます',
+          type: 'booth',
+          items: [
+            { id: 'booth_tissue', label: 'ティッシュ', note: '前年残り使用・椅子横にも配置' },
+            { id: 'booth_kitchen', label: 'キッチンタオル', note: '肘の下に敷く＆拭き取り用・購入済み' },
+            { id: 'booth_bag', label: 'ごみ袋', note: '椅子につけて設置・前年残りあり' }
+          ],
+          callout: '※第3回会議で決定：ウェットティッシュは前回未使用のため今回不要（買わない）／エコーゼリーはレンタル機器に付属'
+        },
+        {
+          id: 'sec-shared',
+          title: '3. 共用備品',
+          subtitle: '会場設営・運営確認',
+          type: 'single',
+          items: [
+            { id: 'sh_tape', label: 'ガムテープ', note: '' },
+            { id: 'sh_stand', label: '肘伸展台', note: '採血台・100均の筒等' },
+            { id: 'sh_warmer', label: 'ゼリーウォーマー', note: '' },
+            { id: 'sh_stove', label: 'ストーブ', note: '職場借用' },
+            { id: 'sh_drum', label: '電源ドラム・延長コード', note: '運営側手配を確認' },
+            { id: 'sh_kairo', label: '貼らないカイロ', note: '手温め用・運営側手配を確認' },
+            { id: 'sh_receipt', label: '立替購入品の領収書', note: 'キッチンタオル等・当日提出して精算' }
+          ]
+        },
+        {
+          id: 'sec-personal',
+          title: '4. 個人持ち物',
+          subtitle: '当日各自持参',
+          type: 'single',
+          items: [
+            { id: 'ps_shoes', label: '上履き', note: '2F体育館は土足厳禁' },
+            { id: 'ps_warm', label: '防寒具', note: '冷暖房なし／貼るカイロは各自貼って来場' },
+            { id: 'ps_mask', label: 'マスク', note: '' },
+            { id: 'ps_alc', label: 'アルコール消毒', note: '' },
+            { id: 'ps_pen', label: '自分のボールペン', note: '検査者記入用（子ども用は運営用意）' }
+          ]
+        }
+      ];
+
+      function buildAllCheckKeys() {
+        var keys = [];
+        CHECKLIST_SECTIONS.forEach(function (sec) {
+          sec.items.forEach(function (item) {
+            if (sec.type === 'booth') {
+              UNITS.forEach(function (u) {
+                keys.push(item.id + '_' + u);
+              });
+            } else {
+              keys.push(item.id);
+            }
+          });
+        });
+        return keys;
+      }
+
+      var ALL_CHECK_KEYS = buildAllCheckKeys();
+
+      function defaultState() {
+        return {
+          activeTab: 'timetable',
+          activeUnit: 'a',
+          counts: { a: 0, b: 0, c: 0 },
+          memos: [],
+          checks: {},
+          showUncheckedOnly: false
+        };
+      }
+
+      var storageAvailable = true;
+
+      function loadState() {
+        var base = defaultState();
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return base;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return base;
+          if (['timetable', 'counter', 'checklist', 'guide'].indexOf(parsed.activeTab) !== -1) {
+            base.activeTab = parsed.activeTab;
+          }
+          if (UNITS.indexOf(parsed.activeUnit) !== -1) {
+            base.activeUnit = parsed.activeUnit;
+          }
+          if (parsed.counts && typeof parsed.counts === 'object') {
+            UNITS.forEach(function (u) {
+              var n = Number(parsed.counts[u]);
+              base.counts[u] = Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+            });
+          }
+          if (Array.isArray(parsed.memos)) {
+            base.memos = parsed.memos.filter(function (m) {
+              return m && typeof m === 'object' && typeof m.text === 'string' && typeof m.id === 'string';
+            });
+          }
+          if (parsed.checks && typeof parsed.checks === 'object') {
+            Object.keys(parsed.checks).forEach(function (k) {
+              if (parsed.checks[k]) base.checks[k] = true;
+            });
+          }
+          base.showUncheckedOnly = Boolean(parsed.showUncheckedOnly);
+        } catch (err) {
+          storageAvailable = false;
+        }
+        return base;
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          storageAvailable = false;
+          showStorageBanner();
+        }
+      }
+
+      var state = loadState();
+      var simMinutes = null; // null = live clock, otherwise minutes since 00:00
+      var memoFilter = 'all';
+      var confirmCallback = null;
+      var toastTimer = null;
+
+      // Utility helpers
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function toMinutes(hhmm) {
+        var parts = hhmm.split(':');
+        return Number(parts[0]) * 60 + Number(parts[1]);
+      }
+
+      function nowDisplayTime() {
+        var d = new Date();
+        if (simMinutes !== null) {
+          var h = Math.floor(simMinutes / 60) % 24;
+          var m = simMinutes % 60;
+          return { h: h, m: m, s: 0, totalMin: h * 60 + m, str: pad2(h) + ':' + pad2(m) + ':00', hm: pad2(h) + ':' + pad2(m), isSim: true };
+        }
+        var hr = d.getHours();
+        var mn = d.getMinutes();
+        var sc = d.getSeconds();
+        return { h: hr, m: mn, s: sc, totalMin: hr * 60 + mn, str: pad2(hr) + ':' + pad2(mn) + ':' + pad2(sc), hm: pad2(hr) + ':' + pad2(mn), isSim: false };
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('is-show');
+        }, 1800);
+      }
+
+      function showStorageBanner() {
+        var banner = document.getElementById('storage-banner');
+        if (banner) banner.classList.add('is-visible');
+      }
+
+      if (!storageAvailable) {
+        showStorageBanner();
+      }
+      document.getElementById('storage-banner-close').addEventListener('click', function () {
+        document.getElementById('storage-banner').classList.remove('is-visible');
+      });
+
+      // Test localStorage write capability right away (non-destructive)
+      try {
+        var probeKey = STORAGE_KEY + '_probe';
+        window.localStorage.setItem(probeKey, '1');
+        window.localStorage.removeItem(probeKey);
+      } catch (e) {
+        storageAvailable = false;
+        showStorageBanner();
+      }
+
+      // Confirmation modal
+      var confirmModal = document.getElementById('confirm-modal');
+      var confirmTitle = document.getElementById('confirm-modal-title');
+      var confirmMsg = document.getElementById('confirm-modal-msg');
+      var confirmOkBtn = document.getElementById('confirm-ok-btn');
+
+      function openConfirm(title, message, okLabel, onConfirm) {
+        confirmTitle.textContent = title;
+        confirmMsg.textContent = message;
+        confirmOkBtn.textContent = okLabel || '実行する';
+        confirmCallback = onConfirm;
+        confirmModal.classList.add('is-open');
+      }
+
+      function closeConfirm() {
+        confirmModal.classList.remove('is-open');
+        confirmCallback = null;
+      }
+
+      document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
+      confirmOkBtn.addEventListener('click', function () {
+        var fn = confirmCallback;
+        closeConfirm();
+        if (typeof fn === 'function') fn();
+      });
+      confirmModal.addEventListener('click', function (ev) {
+        if (ev.target === confirmModal) closeConfirm();
+      });
+
+      // Number Edit Modal
+      var numEditModal = document.getElementById('num-edit-modal');
+      var numEditDesc = document.getElementById('num-edit-desc');
+      var numEditInput = document.getElementById('num-edit-input');
+
+      document.getElementById('btn-edit-count').addEventListener('click', function () {
+        var u = state.activeUnit;
+        numEditDesc.textContent = '機器 ' + u + ' の現在の連番（0以上の整数）を入力してください。';
+        numEditInput.value = String(state.counts[u]);
+        numEditModal.classList.add('is-open');
+        setTimeout(function () {
+          numEditInput.focus();
+          numEditInput.select();
+        }, 60);
+      });
+
+      function closeNumEdit() {
+        numEditModal.classList.remove('is-open');
+      }
+
+      document.getElementById('num-edit-cancel').addEventListener('click', closeNumEdit);
+      document.getElementById('num-edit-save').addEventListener('click', function () {
+        var raw = parseInt(numEditInput.value, 10);
+        if (!Number.isFinite(raw) || raw < 0) {
+          showToast('0以上の整数を入力してください');
+          return;
+        }
+        if (raw > 999) raw = 999;
+        state.counts[state.activeUnit] = raw;
+        saveState();
+        renderCounter();
+        closeNumEdit();
+        showToast('機器 ' + state.activeUnit + ' を ' + state.activeUnit + raw + ' に変更しました');
+      });
+      numEditModal.addEventListener('click', function (ev) {
+        if (ev.target === numEditModal) closeNumEdit();
+      });
+
+      // Tabs
+      function switchTab(tabName) {
+        if (['timetable', 'counter', 'checklist', 'guide'].indexOf(tabName) === -1) return;
+        state.activeTab = tabName;
+        saveState();
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('is-active', panel.id === 'tab-' + tabName);
+        });
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          var active = btn.getAttribute('data-tab') === tabName;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      document.getElementById('header-status-pill').addEventListener('click', function () {
+        switchTab('timetable');
+        var cur = document.querySelector('.slot-card.is-current');
+        if (cur) {
+          setTimeout(function () {
+            cur.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 80);
+        }
+      });
+
+      // Timetable rendering
+      function buildTimetableDom() {
+        var list = document.getElementById('timeline-list');
+        list.innerHTML = '';
+        TIMETABLE.forEach(function (slot) {
+          var card = document.createElement('article');
+          card.className = 'slot-card' + (slot.isGroup ? ' is-group' : '');
+          card.id = 'slot-' + slot.id;
+
+          var timeCol = document.createElement('div');
+          timeCol.className = 'slot-time tabular';
+          var st = document.createElement('span');
+          st.className = 'slot-start';
+          st.textContent = slot.start;
+          var en = document.createElement('span');
+          en.className = 'slot-end';
+          en.textContent = '〜' + slot.end;
+          timeCol.appendChild(st);
+          timeCol.appendChild(en);
+
+          var body = document.createElement('div');
+          body.className = 'slot-body';
+
+          var top = document.createElement('div');
+          top.className = 'slot-top';
+          var title = document.createElement('div');
+          title.className = 'slot-title';
+          title.textContent = slot.title;
+          var badge = document.createElement('span');
+          badge.className = 'slot-badge tabular';
+          badge.id = 'badge-' + slot.id;
+          badge.style.display = 'none';
+          top.appendChild(title);
+          top.appendChild(badge);
+
+          var desc = document.createElement('div');
+          desc.className = 'slot-desc';
+          desc.textContent = slot.desc;
+
+          body.appendChild(top);
+          body.appendChild(desc);
+
+          if (slot.tags && slot.tags.length > 0) {
+            var meta = document.createElement('div');
+            meta.className = 'slot-meta';
+            slot.tags.forEach(function (t) {
+              var tag = document.createElement('span');
+              tag.className = 'meta-tag';
+              tag.textContent = t;
+              meta.appendChild(tag);
+            });
+            body.appendChild(meta);
+          }
+
+          card.appendChild(timeCol);
+          card.appendChild(body);
+          list.appendChild(card);
+        });
+      }
+
+      function updateClockAndTimetable() {
+        var t = nowDisplayTime();
+        document.getElementById('live-clock').textContent = t.str;
+
+        var activeSlot = null;
+        var nextSlot = null;
+
+        TIMETABLE.forEach(function (slot) {
+          var startM = toMinutes(slot.start);
+          var endM = toMinutes(slot.end);
+          var card = document.getElementById('slot-' + slot.id);
+          var badge = document.getElementById('badge-' + slot.id);
+          if (!card || !badge) return;
+
+          card.classList.remove('is-current', 'is-past', 'is-next');
+          badge.className = 'slot-badge tabular';
+          badge.style.display = 'none';
+
+          if (t.totalMin >= startM && t.totalMin < endM) {
+            activeSlot = slot;
+            var rem = endM - t.totalMin;
+            card.classList.add('is-current');
+            badge.classList.add('badge-now');
+            badge.textContent = '進行中・残' + rem + '分';
+            badge.style.display = 'inline-block';
+          } else if (t.totalMin >= endM) {
+            card.classList.add('is-past');
+            badge.classList.add('badge-past');
+            badge.textContent = '済';
+            badge.style.display = 'inline-block';
+          } else if (!nextSlot) {
+            nextSlot = slot;
+            card.classList.add('is-next');
+            badge.classList.add('badge-next');
+            badge.textContent = '次';
+            badge.style.display = 'inline-block';
+          }
+        });
+
+        var pill = document.getElementById('header-status-pill');
+        var pillText = document.getElementById('header-status-text');
+        pill.classList.remove('is-live', 'is-sim');
+
+        if (t.isSim) {
+          pill.classList.add('is-sim');
+          pillText.textContent = 'テスト ' + t.hm + (activeSlot ? ' ' + activeSlot.shortLabel : '');
+        } else if (activeSlot) {
+          pill.classList.add('is-live');
+          pillText.textContent = activeSlot.shortLabel;
+        } else if (t.totalMin < toMinutes(TIMETABLE[0].start)) {
+          pillText.textContent = '開始前（次 08:30）';
+        } else {
+          pillText.textContent = '検診時間外';
+        }
+
+        // Simulation banner & active buttons
+        var simBanner = document.getElementById('sim-banner');
+        if (t.isSim) {
+          simBanner.classList.add('is-visible');
+          document.getElementById('sim-banner-text').textContent = 'テスト時刻 ' + t.hm + ' を表示中（' + (activeSlot ? activeSlot.title : '時間外') + '）';
+        } else {
+          simBanner.classList.remove('is-visible');
+        }
+
+        document.querySelectorAll('.sim-btn').forEach(function (btn) {
+          btn.classList.toggle('is-active', t.isSim && btn.getAttribute('data-sim') === t.hm);
+        });
+      }
+
+      // Collapsible layout & time simulation
+      function bindAccordion(btnId, panelId) {
+        var btn = document.getElementById(btnId);
+        var panel = document.getElementById(panelId);
+        btn.addEventListener('click', function () {
+          var expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+          panel.classList.toggle('is-open', !expanded);
+        });
+      }
+      bindAccordion('layout-toggle', 'layout-panel');
+      bindAccordion('sim-toggle', 'sim-panel');
+
+      // Layout segmented toggle
+      var layoutBtnBooth = document.getElementById('layout-btn-booth');
+      var layoutBtnGym = document.getElementById('layout-btn-gym');
+      var layoutViewBooth = document.getElementById('layout-view-booth');
+      var layoutViewGym = document.getElementById('layout-view-gym');
+
+      layoutBtnBooth.addEventListener('click', function () {
+        layoutBtnBooth.classList.add('is-active');
+        layoutBtnBooth.setAttribute('aria-selected', 'true');
+        layoutBtnGym.classList.remove('is-active');
+        layoutBtnGym.setAttribute('aria-selected', 'false');
+        layoutViewBooth.style.display = 'block';
+        layoutViewGym.style.display = 'none';
+      });
+      layoutBtnGym.addEventListener('click', function () {
+        layoutBtnGym.classList.add('is-active');
+        layoutBtnGym.setAttribute('aria-selected', 'true');
+        layoutBtnBooth.classList.remove('is-active');
+        layoutBtnBooth.setAttribute('aria-selected', 'false');
+        layoutViewGym.style.display = 'block';
+        layoutViewBooth.style.display = 'none';
+      });
+
+      // Time simulation handlers
+      document.querySelectorAll('.sim-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-sim');
+          simMinutes = toMinutes(val);
+          document.getElementById('sim-custom-input').value = val;
+          updateClockAndTimetable();
+        });
+      });
+
+      document.getElementById('sim-custom-apply').addEventListener('click', function () {
+        var val = document.getElementById('sim-custom-input').value;
+        if (!val) {
+          showToast('時刻を選択してください');
+          return;
+        }
+        simMinutes = toMinutes(val);
+        updateClockAndTimetable();
+      });
+
+      function resetSimulation() {
+        simMinutes = null;
+        document.getElementById('sim-custom-input').value = '';
+        updateClockAndTimetable();
+        showToast('現在時刻に戻しました');
+      }
+
+      document.getElementById('sim-reset-btn').addEventListener('click', resetSimulation);
+      document.getElementById('sim-banner-reset').addEventListener('click', resetSimulation);
+
+      // Counter rendering & interactions
+      function renderCounter() {
+        var u = state.activeUnit;
+        var count = state.counts[u];
+        var total = state.counts.a + state.counts.b + state.counts.c;
+
+        UNITS.forEach(function (unit) {
+          var tabBtn = document.querySelector('.unit-tab[data-unit="' + unit + '"]');
+          var isAct = unit === u;
+          tabBtn.classList.toggle('is-active', isAct);
+          tabBtn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+          document.getElementById('unit-tab-' + unit + '-val').textContent = unit + state.counts[unit];
+          document.getElementById('us-letter-' + unit).classList.toggle('is-circled', isAct);
+        });
+
+        document.getElementById('counter-total-val').textContent = String(total);
+        document.getElementById('counter-unit-caption').textContent = '現在のID（機器 ' + u + ' 担当）';
+        document.getElementById('counter-big-id').textContent = u + count;
+        document.getElementById('counter-sub-status').textContent =
+          count === 0 ? '開始前（次の人から ' + u + '1）' : '次の受診者で ' + u + (count + 1) + ' になります';
+        document.getElementById('us-num-preview').textContent = count === 0 ? '__' : String(count);
+
+        document.getElementById('btn-inc-label').textContent = '＋ ' + u + (count + 1) + ' に進める';
+        document.getElementById('btn-dec').disabled = count <= 0;
+        document.getElementById('memo-target-label').textContent = u + count + ' への簡易メモ';
+        document.getElementById('btn-reset-unit').textContent = '機器 ' + u + ' を0に戻す';
+        document.getElementById('nav-badge-counter').textContent = u + count;
+
+        renderMemos();
+      }
+
+      function renderMemos() {
+        var list = document.getElementById('memo-list');
+        var filtered = state.memos.filter(function (m) {
+          return memoFilter === 'all' || m.unit === memoFilter;
+        });
+
+        document.getElementById('memo-count-label').textContent = filtered.length + '件';
+        list.innerHTML = '';
+
+        if (filtered.length === 0) {
+          var empty = document.createElement('li');
+          empty.className = 'empty-state';
+          empty.textContent = memoFilter === 'all' ? 'メモはまだありません' : '機器 ' + memoFilter + ' のメモはありません';
+          list.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (m) {
+          var li = document.createElement('li');
+          li.className = 'memo-item';
+
+          var badge = document.createElement('span');
+          badge.className = 'memo-id-badge tabular unit-' + m.unit;
+          badge.textContent = m.label || (m.unit + m.num);
+
+          var content = document.createElement('div');
+          content.className = 'memo-content';
+          var text = document.createElement('div');
+          text.className = 'memo-text';
+          text.textContent = m.text;
+          var time = document.createElement('div');
+          time.className = 'memo-time tabular';
+          time.textContent = m.time || '';
+          content.appendChild(text);
+          content.appendChild(time);
+
+          var del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'memo-del';
+          del.setAttribute('aria-label', 'このメモを削除');
+          del.textContent = '×';
+          del.addEventListener('click', function () {
+            state.memos = state.memos.filter(function (item) { return item.id !== m.id; });
+            saveState();
+            renderMemos();
+            showToast('メモを削除しました');
+          });
+
+          li.appendChild(badge);
+          li.appendChild(content);
+          li.appendChild(del);
+          list.appendChild(li);
+        });
+      }
+
+      document.querySelectorAll('.unit-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.activeUnit = btn.getAttribute('data-unit');
+          saveState();
+          renderCounter();
+        });
+      });
+
+      document.getElementById('btn-inc').addEventListener('click', function () {
+        var u = state.activeUnit;
+        state.counts[u] = Math.min(999, state.counts[u] + 1);
+        saveState();
+        renderCounter();
+      });
+
+      document.getElementById('btn-dec').addEventListener('click', function () {
+        var u = state.activeUnit;
+        if (state.counts[u] <= 0) return;
+        state.counts[u] -= 1;
+        saveState();
+        renderCounter();
+      });
+
+      // Memo chips & input
+      var memoInput = document.getElementById('memo-input');
+      document.querySelectorAll('.chip-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var word = btn.getAttribute('data-chip');
+          var cur = memoInput.value.trim();
+          memoInput.value = cur ? cur + '・' + word : word;
+          memoInput.focus();
+        });
+      });
+
+      function addMemo() {
+        var text = memoInput.value.trim();
+        if (!text) {
+          showToast('メモ内容を入力するかチップを選択してください');
+          return;
+        }
+        var u = state.activeUnit;
+        var num = state.counts[u];
+        var d = new Date();
+        var stamp = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+        state.memos.unshift({
+          id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+          unit: u,
+          num: num,
+          label: u + num,
+          text: text,
+          time: stamp
+        });
+        memoInput.value = '';
+        saveState();
+        renderMemos();
+        showToast(u + num + ' のメモを保存しました');
+      }
+
+      document.getElementById('btn-memo-save').addEventListener('click', addMemo);
+      memoInput.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          addMemo();
+        }
+      });
+
+      document.querySelectorAll('#memo-filter-pills .filter-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          memoFilter = btn.getAttribute('data-filter');
+          document.querySelectorAll('#memo-filter-pills .filter-pill').forEach(function (p) {
+            p.classList.toggle('is-active', p === btn);
+          });
+          renderMemos();
+        });
+      });
+
+      document.getElementById('btn-reset-unit').addEventListener('click', function () {
+        var u = state.activeUnit;
+        openConfirm(
+          '機器 ' + u + ' のリセット',
+          '機器 ' + u + ' の連番（現在 ' + u + state.counts[u] + '）を 0 に戻しますか？（メモは残ります）',
+          '0に戻す',
+          function () {
+            state.counts[u] = 0;
+            saveState();
+            renderCounter();
+            showToast('機器 ' + u + ' を0に戻しました');
+          }
+        );
+      });
+
+      document.getElementById('btn-reset-all-counter').addEventListener('click', function () {
+        openConfirm(
+          '全台・メモのリセット',
+          'a・b・c すべての連番と保存したメモ履歴をすべて消去して初期状態に戻しますか？',
+          'すべてリセット',
+          function () {
+            state.counts = { a: 0, b: 0, c: 0 };
+            state.memos = [];
+            saveState();
+            renderCounter();
+            showToast('全台カウンターとメモをリセットしました');
+          }
+        );
+      });
+
+      // Checklist rendering & interactions
+      function checkIconSvg() {
+        return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      }
+
+      function renderChecklist() {
+        var container = document.getElementById('checklist-container');
+        container.innerHTML = '';
+
+        var totalDone = 0;
+        ALL_CHECK_KEYS.forEach(function (k) {
+          if (state.checks[k]) totalDone += 1;
+        });
+        var totalAll = ALL_CHECK_KEYS.length;
+        var pct = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
+
+        document.getElementById('check-progress-text').textContent = '完了 ' + totalDone + ' / ' + totalAll + '（' + pct + '%）';
+        document.getElementById('check-progress-fill').style.width = pct + '%';
+        document.getElementById('nav-badge-check').textContent = totalDone + '/' + totalAll;
+
+        var filterBtn = document.getElementById('btn-filter-unchecked');
+        filterBtn.classList.toggle('is-primary', state.showUncheckedOnly);
+        filterBtn.setAttribute('aria-pressed', state.showUncheckedOnly ? 'true' : 'false');
+        filterBtn.textContent = state.showUncheckedOnly ? '未完了のみ表示中' : '未完了のみ表示';
+
+        CHECKLIST_SECTIONS.forEach(function (sec) {
+          var card = document.createElement('div');
+          card.className = 'card';
+
+          var secTotal = sec.type === 'booth' ? sec.items.length * UNITS.length : sec.items.length;
+          var secDone = 0;
+          sec.items.forEach(function (item) {
+            if (sec.type === 'booth') {
+              UNITS.forEach(function (u) {
+                if (state.checks[item.id + '_' + u]) secDone += 1;
+              });
+            } else if (state.checks[item.id]) {
+              secDone += 1;
+            }
+          });
+
+          var head = document.createElement('div');
+          head.className = 'card-header';
+          head.style.marginBottom = '6px';
+          var titleWrap = document.createElement('div');
+          var title = document.createElement('h2');
+          title.className = 'card-title';
+          title.textContent = sec.title;
+          var sub = document.createElement('div');
+          sub.className = 'check-section-meta';
+          sub.textContent = sec.subtitle;
+          titleWrap.appendChild(title);
+          titleWrap.appendChild(sub);
+
+          var countPill = document.createElement('span');
+          countPill.className = 'meta-tag tabular';
+          countPill.textContent = secDone + '/' + secTotal;
+          if (secDone === secTotal) {
+            countPill.style.background = '#ccfbf1';
+            countPill.style.color = '#115e59';
+          }
+          head.appendChild(titleWrap);
+          head.appendChild(countPill);
+          card.appendChild(head);
+
+          var list = document.createElement('div');
+          list.className = 'check-list';
+
+          var visibleCount = 0;
+
+          sec.items.forEach(function (item) {
+            if (sec.type === 'booth') {
+              var allDone = UNITS.every(function (u) { return Boolean(state.checks[item.id + '_' + u]); });
+              var row = document.createElement('div');
+              row.className = 'booth-row' + (allDone ? ' is-all-done' : '') + (state.showUncheckedOnly && allDone ? ' is-hidden' : '');
+              if (!(state.showUncheckedOnly && allDone)) visibleCount += 1;
+
+              var textWrap = document.createElement('div');
+              textWrap.className = 'check-text-wrap';
+              var lbl = document.createElement('div');
+              lbl.className = 'check-label';
+              lbl.textContent = item.label;
+              textWrap.appendChild(lbl);
+              if (item.note) {
+                var nt = document.createElement('div');
+                nt.className = 'check-note';
+                nt.textContent = item.note;
+                textWrap.appendChild(nt);
+              }
+              row.appendChild(textWrap);
+
+              var pills = document.createElement('div');
+              pills.className = 'booth-pills';
+              UNITS.forEach(function (u) {
+                var k = item.id + '_' + u;
+                var done = Boolean(state.checks[k]);
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'booth-pill' + (done ? ' is-done' : '');
+                b.setAttribute('aria-pressed', done ? 'true' : 'false');
+                b.setAttribute('data-check-key', k);
+                b.innerHTML = (done ? checkIconSvg() : '') + '<span>' + u + '</span>';
+                b.addEventListener('click', function () {
+                  if (state.checks[k]) {
+                    delete state.checks[k];
+                  } else {
+                    state.checks[k] = true;
+                  }
+                  saveState();
+                  renderChecklist();
+                });
+                pills.appendChild(b);
+              });
+              row.appendChild(pills);
+              list.appendChild(row);
+            } else {
+              var k = item.id;
+              var done = Boolean(state.checks[k]);
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'check-row' + (done ? ' is-done' : '') + (state.showUncheckedOnly && done ? ' is-hidden' : '');
+              if (!(state.showUncheckedOnly && done)) visibleCount += 1;
+              btn.setAttribute('aria-pressed', done ? 'true' : 'false');
+              btn.setAttribute('data-check-key', k);
+
+              var box = document.createElement('span');
+              box.className = 'check-box';
+              box.innerHTML = checkIconSvg();
+
+              var tw = document.createElement('div');
+              tw.className = 'check-text-wrap';
+              var label = document.createElement('div');
+              label.className = 'check-label';
+              label.textContent = item.label;
+              tw.appendChild(label);
+              if (item.note) {
+                var note = document.createElement('div');
+                note.className = 'check-note';
+                note.textContent = item.note;
+                tw.appendChild(note);
+              }
+
+              btn.appendChild(box);
+              btn.appendChild(tw);
+              btn.addEventListener('click', function () {
+                if (state.checks[k]) {
+                  delete state.checks[k];
+                } else {
+                  state.checks[k] = true;
+                }
+                saveState();
+                renderChecklist();
+              });
+              list.appendChild(btn);
+            }
+          });
+
+          if (state.showUncheckedOnly && visibleCount === 0) {
+            var doneNote = document.createElement('div');
+            doneNote.className = 'empty-state';
+            doneNote.style.color = 'var(--teal-dark)';
+            doneNote.style.fontWeight = '700';
+            doneNote.textContent = 'この項目のチェックはすべて完了しました';
+            list.appendChild(doneNote);
+          }
+
+          card.appendChild(list);
+
+          if (sec.callout) {
+            var callout = document.createElement('div');
+            callout.className = 'info-callout';
+            callout.textContent = sec.callout;
+            card.appendChild(callout);
+          }
+
+          container.appendChild(card);
+        });
+      }
+
+      document.getElementById('btn-filter-unchecked').addEventListener('click', function () {
+        state.showUncheckedOnly = !state.showUncheckedOnly;
+        saveState();
+        renderChecklist();
+      });
+
+      document.getElementById('btn-reset-checklist').addEventListener('click', function () {
+        openConfirm(
+          'チェックリストのリセット',
+          'すべてのチェック状態を未完了に戻しますか？',
+          'リセットする',
+          function () {
+            state.checks = {};
+            saveState();
+            renderChecklist();
+            showToast('チェックリストをリセットしました');
+          }
+        );
+      });
+
+      // OCD Ver.3 Lightbox Modal
+      var ocdModal = document.getElementById('ocd-modal');
+      var ocdThumb = document.getElementById('ocd-thumb');
+      var ocdModalImg = document.getElementById('ocd-modal-img');
+      var ocdZoomToggle = document.getElementById('ocd-zoom-toggle');
+      var ocdZoomed = false;
+
+      function openOcdModal() {
+        ocdModalImg.src = ocdThumb.src;
+        ocdZoomed = false;
+        ocdModalImg.classList.remove('is-zoomed');
+        ocdZoomToggle.textContent = '160% 拡大';
+        ocdModal.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeOcdModal() {
+        ocdModal.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+
+      document.getElementById('ocd-open-btn').addEventListener('click', openOcdModal);
+      document.getElementById('ocd-close-btn').addEventListener('click', closeOcdModal);
+      ocdZoomToggle.addEventListener('click', function () {
+        ocdZoomed = !ocdZoomed;
+        ocdModalImg.classList.toggle('is-zoomed', ocdZoomed);
+        ocdZoomToggle.textContent = ocdZoomed ? '100% 全体' : '160% 拡大';
+      });
+      document.getElementById('ocd-modal-scroll').addEventListener('click', function (ev) {
+        if (ev.target === ev.currentTarget) closeOcdModal();
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') {
+          if (ocdModal.classList.contains('is-open')) closeOcdModal();
+          else if (confirmModal.classList.contains('is-open')) closeConfirm();
+          else if (numEditModal.classList.contains('is-open')) closeNumEdit();
+        }
+      });
+
+      // Initial render
+      buildTimetableDom();
+      renderCounter();
+      renderChecklist();
+      updateClockAndTimetable();
+      switchTab(state.activeTab);
+      setInterval(updateClockAndTimetable, 1000);
+
+      /* ================= SERVICE WORKER (OFFLINE PWA) ================= */
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

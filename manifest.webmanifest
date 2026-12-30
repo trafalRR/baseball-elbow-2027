@@ -1,0 +1,26 @@
+{
+  "name": "第4回 野球肘検診サポート 2027",
+  "short_name": "野球肘検診",
+  "description": "2027年1月17日 第4回下伊那野球肘検診 当日オフラインサポート画面",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f2942",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
